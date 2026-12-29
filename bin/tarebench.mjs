@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, statSync } from "node:fs";
-import { cases, replay, inputs, compare, ScaleStream, VERSION } from "../src/index.mjs";
+import { cases, replay, inputs, compare, cartInputs, compareCart, ScaleStream, VERSION } from "../src/index.mjs";
 
 const usage = `TareBench ${VERSION}
   node bin/tarebench.mjs verify [case.json ...] [--json]
@@ -8,6 +8,8 @@ const usage = `TareBench ${VERSION}
   node bin/tarebench.mjs export <case-number>
   node bin/tarebench.mjs inputs <case-number | case.json>
   node bin/tarebench.mjs compare <case-number | case.json> [--json] < observed.json
+  node bin/tarebench.mjs cart-inputs
+  node bin/tarebench.mjs cart-check [--amounts] [--json] < cart.json
   node bin/tarebench.mjs decode [ascii | pd2-5 UNIT PLACES | pd2-6 UNIT PLACES] < raw.bin
 
 verify tests the reference decoder. compare checks external observations.
@@ -61,6 +63,17 @@ function report(results,json) {
 }
 async function main([action = "--help", ...args]) {
   switch (action) {
+    case "cart-inputs":
+      if (args.length) throw new Error(usage);
+      print(cartInputs());
+      break;
+    case "cart-check": {
+      if (args.some(arg=>!["--json","--amounts"].includes(arg)) || new Set(args).size!==args.length) throw new Error(usage);
+      const result = compareCart(await readObservations(),{requireAmounts:args.includes("--amounts")});
+      if (!args.includes("--json")) console.log(result.amounts ? "Checking quantity, writes and amount." : "Checking quantity and writes only.");
+      report([result],args.includes("--json"));
+      break;
+    }
     case "list":
       if (args.length) throw new Error(usage);
       cases.forEach(({title}, i) => console.log(i + 1, title));
