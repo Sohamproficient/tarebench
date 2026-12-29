@@ -5,7 +5,7 @@ The simulation tools can be reviewed on a computer with no scale attached. Keep 
 ## Review the source
 
 1. Start with a clean checkout or extracted source archive. Include dotfiles such as `.github`, `.gitattributes` and `.gitignore`. Keep captures, test reports, credentials, generated site files, archives and local notes outside the repository.
-2. Confirm that the version in `package.json` matches `src/scale.mjs`. Review the license, changes and attribution. The package is marked private to prevent accidental registry publication. A source release does not require registry publication.
+2. Confirm that the version in `package.json` matches `src/scale.mjs`. Review the license, changes and attribution. Run `npm pack --dry-run` to review the package allowlist. Build with `npm pack` outside the release directory or set `--pack-destination` to a clean directory. Install the archive in a fresh project, test the CLI and import the public module. Attach the tested tarball alongside the offline app. This process does not publish to the npm registry.
 3. Run the checks below before generating the final distribution. On Windows substitute `py -3` for `python3` if needed.
 
 ```sh
