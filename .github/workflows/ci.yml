@@ -1,0 +1,39 @@
+name: Verify TareBench
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 20
+            python: '3.10'
+          - os: windows-latest
+            node: 22
+            python: '3.13'
+          - os: macos-latest
+            node: 24
+            python: '3.13'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: node --test
+      - run: node bin/tarebench.mjs verify
+      - run: python -m unittest discover -s tests
+      - run: node tools/build.mjs
+      - run: git diff --exit-code -- TareBench.html
+      - run: node tools/site.mjs
