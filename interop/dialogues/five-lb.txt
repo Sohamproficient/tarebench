@@ -1,0 +1,18 @@
+# simulated 12.34 [5 digits, lb, 2 places]
+> 57
+< 02 30 31 32 33 34 0D
+# simulated moving [5 digits, lb, 2 places]
+> 57
+< 02 3F 41 0D
+# simulated overload [5 digits, lb, 2 places]
+> 57
+< 02 3F 42 0D
+# simulated negative [5 digits, lb, 2 places]
+> 57
+< 02 3F 44 0D
+# simulated zero-flag [5 digits, lb, 2 places]
+> 57
+< 02 3F 50 0D
+# simulated 0 [5 digits, lb, 2 places]
+> 57
+< 02 30 30 30 30 30 0D
