@@ -1,0 +1,29 @@
+{
+  "format": "tarebench/input-1",
+  "settings": {
+    "profile": "ascii",
+    "timeoutMs": 2000
+  },
+  "steps": [
+    {
+      "ms": 0,
+      "hex": "53 54 2C 4E 54 20 35 30 30 67 0D"
+    },
+    {
+      "ms": 200,
+      "event": "disconnect"
+    },
+    {
+      "ms": 600,
+      "event": "connect"
+    },
+    {
+      "ms": 800,
+      "hex": "55 53 2C 4E 54 20 33 34 30 67 0D"
+    },
+    {
+      "ms": 1000,
+      "hex": "53 54 2C 4E 54 20 33 33 30 67 0D"
+    }
+  ]
+}

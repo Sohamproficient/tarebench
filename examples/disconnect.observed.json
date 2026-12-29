@@ -1,0 +1,37 @@
+[
+  {
+    "ms": 0,
+    "state": "stable",
+    "grams": "500",
+    "basis": "net",
+    "usable": true
+  },
+  {
+    "ms": 200,
+    "state": "offline",
+    "grams": null,
+    "basis": null,
+    "usable": false
+  },
+  {
+    "ms": 600,
+    "state": "waiting",
+    "grams": null,
+    "basis": null,
+    "usable": false
+  },
+  {
+    "ms": 800,
+    "state": "moving",
+    "grams": "340",
+    "basis": "net",
+    "usable": false
+  },
+  {
+    "ms": 1000,
+    "state": "stable",
+    "grams": "330",
+    "basis": "net",
+    "usable": true
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "format": "tarebench/1",
+  "title": "Negative control · mistaken unit",
+  "note": "Deliberate mismatch. The expected unit is wrong at 300 ms. A correct runner must flag this check.",
+  "settings": {
+    "profile": "ascii",
+    "timeoutMs": 2000
+  },
+  "steps": [
+    {
+      "ms": 0,
+      "hex": "53 54 2C 47 53 20 31 2E 32 35 6B 67 0A",
+      "state": "stable",
+      "grams": "1250",
+      "basis": "gross"
+    },
+    {
+      "ms": 300,
+      "hex": "53 54 2C 47 53 20 31 2E 32 35 67 0A",
+      "state": "stable",
+      "grams": "1250",
+      "basis": "gross"
+    },
+    {
+      "ms": 600,
+      "hex": "53 54 2C 47 53 20 31 2E 32 35 0A",
+      "state": "invalid",
+      "grams": null,
+      "basis": null
+    },
+    {
+      "ms": 900,
+      "hex": "31 2E 32 35 6B 67 0A",
+      "state": "unverified",
+      "grams": "1250",
+      "basis": null
+    }
+  ]
+}
