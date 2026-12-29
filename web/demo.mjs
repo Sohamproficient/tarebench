@@ -110,3 +110,98 @@
   $("demoSave").onclick = () => saveAs("one-tray.json",JSON.stringify(demoCase(),null,2)+"\n","application/json");
   if (document.body.dataset.entry === "demo" || location.hash === "#demo") openDemo(false);
 })();
+
+// The checkout replay has its own input, score and download. It never
+// alters the virtual basket, the parser trace or a user's imported case.
+(() => {
+  let revision = 0, report, reading = false;
+  const money = n=>"₹"+rupees(n);
+  const quantity = row=>row.grams+" g"+(row.amountPaise===undefined ? "" : " · "+money(row.amountPaise));
+  const names = {weigh:"Weigh",type:"Type 750 g",disconnect:"Unplug",reconnect:"Reconnect",
+    frame:"Reading",retired:"Old cable"};
+  function show(source,rows) {
+    const check = compareCart(rows);
+    ++revision;
+    reading = false;
+    report = {format:"tarebench/cart-report/1",version:VERSION,source,...check};
+    $("cartDetail").hidden = $("cartReport").disabled = false;
+    $("cartStatus").dataset.ok = String(check.ok);
+    $("cartBug").setAttribute("aria-pressed",String(source==="Lost edit"));
+    $("cartFix").setAttribute("aria-pressed",String(source==="Corrected example"));
+    const mismatch = check.results.find(row=>!row.pass);
+    const {step,actual} = mismatch || check.results.find(row=>row.step.ms===1210);
+    const labels = {grams:"weight", writes:"scale writes", amountPaise:"line total"};
+    const fields = mismatch?.differences.map(key=>labels[key]);
+    const changed = fields?.length>1 ? fields.slice(0,-1).join(", ")+" and "+fields.at(-1) : fields?.[0];
+    $("cartStatus").textContent = source+" · "+check.passed+" / "+check.total+" matched. "+
+      (mismatch ? "First difference at "+step.ms+" ms in "+changed+"." :
+       "The edit held until re-weighing. The old cable could not update the cart.");
+    const delta = check.amounts ? step.amountPaise-actual.amountPaise : 0;
+    const metric = (label,value)=>{
+      const cell=el("div",label);
+      cell.append(el("strong",value));
+      return cell;
+    };
+    $("cartNumbers").replaceChildren(
+      metric("Expected",quantity(step)),
+      metric("Observed",quantity(actual)),
+      check.amounts && delta!==0 ? metric(delta>0 ? "Undercharge" : "Overcharge",money(Math.abs(delta))) :
+        metric("Scale writes",actual.writes+" (expected "+step.writes+")")
+    );
+    $("cartScope").textContent = (source==="Your file" ? "Imported observations. " : "Simulated example. ")+
+      (check.amounts ? "Amounts checked at ₹200 per kg." : "Quantity and scale writes only. No amounts were supplied.");
+    const {steps} = cartInputs();
+    $("cartRows").replaceChildren(...check.results.map(({step,actual,pass},i)=>{
+      const li = el("li",undefined,pass?"":"bad");
+      const frame = steps[i].frame;
+      const display = row=>quantity(row)+" · "+row.writes+(row.writes===1?" write":" writes");
+      li.append(el("span",step.ms+" ms"),el("span",names[step.action]+(frame?" · "+frame.trim():"")),
+        el("strong",pass ? "✓ "+display(actual) : "Got "+display(actual)+". Expected "+display(step)+"."));
+      return li;
+    }));
+  }
+  $("cartBug").onclick = ()=>show("Lost edit",sampleCart({keepEdit:false}));
+  $("cartFix").onclick = ()=>show("Corrected example",sampleCart());
+  $("cartInputs").onclick = ()=>saveAs("cart-inputs.json",JSON.stringify(cartInputs(),null,2)+"\n","application/json");
+  $("cartReport").onclick = ()=>{
+    if (report) saveAs("cart-comparison.json",JSON.stringify(report,null,2)+"\n","application/json");
+  };
+  $("cartOpen").onclick = ()=>$("cartFile").click();
+  $("cartFile").onchange = async ({target})=>{
+    const file = target.files[0];
+    target.value = "";
+    if (!file) return;
+    const ticket = ++revision;
+    reading = true;
+    report = null;
+    $("cartDetail").hidden = $("cartReport").disabled = true;
+    $("cartStatus").textContent = "Reading your file…";
+    for (const id of ["cartFix","cartBug"]) $(id).setAttribute("aria-pressed","false");
+    let reason = "Select a JSON file up to 2 MB.";
+    try {
+      if (file.size>2000000) throw new Error();
+      const data = JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+      if (ticket!==revision || $("demo").hidden) return;
+      reason = "Check all 13 timestamps, whole grams and write counts. Supply amounts on every row or none.";
+      show("Your file",data);
+    } catch {
+      if (ticket!==revision || $("demo").hidden) return;
+      reading = false;
+      $("cartStatus").dataset.ok = "false";
+      $("cartStatus").textContent = reason;
+    }
+  };
+  for (const tab of buttons) tab.addEventListener("click",()=>{
+    ++revision;
+    if (reading) {
+      reading = false;
+      $("cartStatus").textContent = "File read cancelled. Choose a replay or another file.";
+    }
+  });
+  show("Lost edit",sampleCart({keepEdit:false}));
+  if (location.hash==="#cart") {
+    if ($("demo").hidden) $("beginDemo").click();
+    $("cart").open = true;
+    $("cart").scrollIntoView();
+  }
+})();
