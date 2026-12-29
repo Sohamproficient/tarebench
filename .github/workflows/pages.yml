@@ -31,6 +31,23 @@ jobs:
       - run: node bin/tarebench.mjs verify
       - run: python -m unittest discover -s tests
       - run: node tools/site.mjs
+      # Only the hosted copy points to GitHub. The offline demo ZIP keeps its relative links.
+      - name: Link to the published download and project
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const repo = `https://github.com/${process.env.GITHUB_REPOSITORY}`;
+          const tag = 'v' + JSON.parse(readFileSync('package.json', 'utf8')).version;
+          const file = 'dist/index.html';
+          const page = readFileSync(file, 'utf8');
+          const local = '<a href="./TareBench.html" download>Download offline app ↓</a>';
+          if (page.split(local).length !== 2) throw new Error('Check the demo download link');
+          const links = [
+            `<a href="${repo}/releases/download/${tag}/TareBench.html">Download offline app ↓</a>`,
+            `<a href="${repo}" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>`
+          ];
+          writeFileSync(file, page.replace(local, links.join('')));
+          NODE
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
