@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.0 · Test a checkout in CI
+
+- Install the Node library and CLI from a versioned npm tarball on GitHub.
+- Compare your app’s observations in GitHub Actions. A mismatch reports the step, timestamp and affected fields without printing captured values.
+- Run the five-step simulated cable test against a local copy of Posnic’s scale parser. Connection events are simulated by the adapter.
+
 ## 0.5.0 · Public beta candidate
 
 - Search cases by number, name or signal state. On a phone, open the list from **Browse 20 cases**.
