@@ -1,6 +1,6 @@
 {
   "name": "tarebench",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Replay timed scale data and test how point-of-sale software handles unreliable readings.",
   "type": "module",
   "repository": {"type": "git", "url": "git+https://github.com/Sohamproficient/tarebench.git"},

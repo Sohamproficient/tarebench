@@ -1,8 +1,10 @@
 # TareBench
 
-**[Try the guided demo](https://sohamproficient.github.io/tarebench/)** · [Download the offline app](https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/TareBench.html) · [Check an actual till with Fieldbook](https://github.com/Sohamproficient/tarebench-fieldbook)
+**[Try the guided demo](https://sohamproficient.github.io/tarebench/)** · [Download the offline app](https://github.com/Sohamproficient/tarebench/releases/download/v0.7.0/TareBench.html) · [Check an actual till with Fieldbook](https://github.com/Sohamproficient/tarebench-fieldbook)
 
 TareBench is an offline simulator for developers who connect retail scales to checkout software. Replay a stream of readings, inspect the bytes and compare your app’s decisions against a test case.
+
+**[Replay an ₹84 checkout error](https://sohamproficient.github.io/tarebench/#cart)** · A cashier types 750 g. A scale reconnects and replaces it with 330 g. See the simulated bill drop from ₹150 to ₹66, then switch to the corrected example. [Run this test against your checkout](docs/checkout.md).
 
 In the [cable test](examples/disconnect.json), the scale reports **500 g**. At **200 ms** the cable comes out. A sample app still allows checkout. TareBench highlights the exact step where it should have stopped.
 
@@ -12,7 +14,7 @@ In the [cable test](examples/disconnect.json), the scale reports **500 g**. At *
 
 ## Try it in a minute
 
-1. Download [TareBench.html](https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/TareBench.html). Open the saved file in a browser and choose **Guided demo**. No installation, account, scale or internet connection is needed after download.
+1. Download [TareBench.html](https://github.com/Sohamproficient/tarebench/releases/download/v0.7.0/TareBench.html). Open the saved file in a browser and choose **Guided demo**. No installation, account, scale or internet connection is needed after download.
 2. Set tare on a 125 g tray. Add 500 g of sweets, let the reading settle and record it. At ₹200/kg the basket contains **one ₹100 item**. Try a duplicate and unplug the simulated scale.
 3. Choose **Catch a checkout bug**. An example app accepts a reading after the cable comes out. The reading log highlights the failure at **200 ms**. Choose **Try corrected app** to see the same five steps pass.
 
@@ -23,7 +25,7 @@ In the [cable test](examples/disconnect.json), the scale reports **500 g**. At *
 With Node.js 20 or newer, install the versioned npm package directly from the GitHub release. It has no runtime dependencies.
 
 ```sh
-npm install https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/tarebench-0.6.0.tgz
+npm install https://github.com/Sohamproficient/tarebench/releases/download/v0.7.0/tarebench-0.7.0.tgz
 npx tarebench verify
 npx tarebench inputs 2 > signals.json
 ```
@@ -38,7 +40,7 @@ Copy the [five cable-test inputs](examples/disconnect.inputs.json) into your own
 - name: Collect checkout decisions
   run: node tests/read-scale.mjs tests/disconnect.inputs.json > observed.json
 - name: Check for a stale sale
-  uses: Sohamproficient/tarebench@v0.6.0
+  uses: Sohamproficient/tarebench@v0.7.0
   with:
     scenario: '2'
     observations: observed.json
@@ -46,15 +48,28 @@ Copy the [five cable-test inputs](examples/disconnect.inputs.json) into your own
 
 A stale sale gives **Step 2 at 200 ms differs in usable** and fails the job. The action checks both inputs, prints up to ten differences and sets `passed`, `total` and `first-mismatch` (one-based, zero on success). You can also supply a [custom scenario](docs/case-format.md). Use workspace-relative JSON files up to 2 MB each. The action only reads your fixtures and writes the job results. It needs no token or device.
 
-### Try the Posnic parser
+### Check a cart after a reconnect
+
+```sh
+npx tarebench cart-inputs > cart-inputs.json
+# Replay these events in your checkout and write its 13 observations to observed.json.
+npx tarebench cart-check --amounts < observed.json
+```
+
+Check the live quantity, count every write made by the scale, and read the actual line total from the app. Omit `--amounts` for a quantity-only integration. [The checkout guide](docs/checkout.md) explains each field and the two GitHub Actions modes.
+
+### Try the Posnic parser and checkout
 
 With a trusted checkout of [Posnic/POS](https://github.com/Posnic/POS) next to this repository, run the following from the TareBench source directory.
 
 ```sh
 node examples/posnic.mjs ../POS | node bin/tarebench.mjs compare 2
+node examples/posnic-cart.mjs ../POS
 ```
 
 The [adapter](examples/posnic.mjs) feeds only the input bytes and cable events to the test. It reads weight and stability from Posnic’s `ScaleReader`, derives the net or gross label from the raw frame and calls `reset()` on cable changes. The [tested parser revision](https://github.com/Posnic/POS/blob/ddf0d85adbd14c0ee00cdb3e6eee630266fd0261/src/scale-parser.js) matched five simulated snapshots. This test excludes the Electron app, real reconnect timing and physical hardware.
+
+The second command drives the hardware manager, weight bridge and sales handler through two simulated reconnects. The original checkout matched **6 of 13** steps. A [patched fork](https://github.com/Sohamproficient/POS/tree/scale-reconnect-367) matched **13 of 13**. These results cover quantity and scale writes only. [Reproduce the comparison](docs/checkout.md#reproduce-the-posnic-comparison).
 
 ## Explore a recording
 

@@ -67,5 +67,29 @@
   <div class="demoStrip card"><div><span id="demoTimestamp">Signal</span><code id="demoFrame"></code></div>
     <div><span>Checkout</span><strong id="demoDecision"></strong></div>
   </div>
+  <details class="card compare" id="cart">
+    <summary>Does a reconnect change the bill?</summary>
+    <p>A cashier types 750 g while a reading is pending. The scale reconnects and sends 330 g.
+      At ₹200/kg the line should stay at ₹150 until the cashier asks to weigh again.</p>
+    <div class="tools">
+      <button id="cartBug" aria-pressed="true">Replay lost edit</button>
+      <button id="cartFix" aria-pressed="false">Replay fix</button>
+      <button id="cartOpen">Check my JSON</button>
+      <input type="file" id="cartFile" accept=".json,application/json" hidden>
+    </div>
+    <div id="cartStatus" role="status" aria-atomic="true"></div>
+    <div id="cartDetail">
+      <div id="cartNumbers"></div>
+      <p id="cartScope"></p>
+      <details id="cartLog"><summary>Inspect all 13 steps</summary><ol id="cartRows"></ol></details>
+    </div>
+    <div class="tools">
+      <button id="cartInputs">Save inputs</button>
+      <button id="cartReport">Save comparison</button>
+    </div>
+    <p class="cartHint">Use one snapshot per step with <code>ms</code>, <code>grams</code> and
+      <code>writes</code> (the running count of scale edits). Include <code>amountPaise</code> on
+      every row to check your prices. Files stay in this browser.</p>
+  </details>
   <p class="demoInfo">This demo runs separately from your Virtual scale basket. You can inspect every signal in Replay lab at the end.</p>
 </section>

@@ -15,7 +15,7 @@ jobs:
             engine: firefox
           - os: windows-latest
             engine: chromium
-          - os: macos-latest
+          - os: macos-26-intel
             engine: webkit
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15

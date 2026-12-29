@@ -1,6 +1,6 @@
 import {appendFileSync, readFileSync, realpathSync, statSync} from "node:fs";
 import {isAbsolute, relative, resolve, sep} from "node:path";
-import {cases, compare, validate} from "./src/index.mjs";
+import {cases, compare, compareCart, validate} from "./src/index.mjs";
 
 const env = process.env;
 const limit = 2_000_000;
@@ -25,14 +25,19 @@ try {
   if (!scenario || !observations) throw new Error();
   problem = "Use a valid case number or a consistent case JSON file in the workspace (up to 2 MB).";
   const root = realpathSync(env.GITHUB_WORKSPACE);
-  const fixture = /^\d+$/.test(scenario) ? cases[Number(scenario)-1] : readJSON(root, scenario);
-  validate(fixture);
+  const cart = scenario === "cart" || scenario === "cart-bill";
+  const fixture = cart ? null : /^\d+$/.test(scenario) ? cases[Number(scenario)-1] : readJSON(root, scenario);
+  if (!cart) validate(fixture);
   problem = "Provide a JSON file of observations in the workspace (up to 2 MB).";
   const actual = readJSON(root, observations);
   problem = "Expected one snapshot per signal, in order, with matching millisecond timestamps.";
-  const {passed, total, results, ok} = compare(fixture, actual);
+  if (cart) problem = "Provide 13 ordered cart snapshots with whole grams and writes." +
+    (scenario==="cart-bill" ? " Include amountPaise in every snapshot." : " Supply amounts on every row or none.");
+  const check = cart ? compareCart(actual,{requireAmounts:scenario==="cart-bill"}) : compare(fixture,actual);
+  const {passed, total, results, ok} = check;
   const first = results.findIndex(row => !row.pass) + 1;
-  const score = "TareBench matched " + passed + " of " + total + " snapshots.";
+  const score = "TareBench matched " + passed + " of " + total + " snapshots." +
+    (cart ? (check.amounts ? " Amounts checked." : " Quantities and writes only.") : "");
   const failures = [];
   for (const [i, row] of results.entries()) {
     if (!row.pass && failures.length < 10) {

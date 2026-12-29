@@ -93,3 +93,38 @@
   .walking .demoStage { padding-block:9px; }
   .walking .demoReceipt { margin-top:8px; padding-block:7px; }
 }
+
+#cart { margin-top:16px; scroll-margin-top:86px; }
+#cart > summary { font-size:18px; letter-spacing:-.03em; }
+#cart p { margin-top:10px; max-width:78ch; }
+#cart .tools { gap:8px; margin-top:16px; }
+#cart button { white-space:normal; }
+#cart button[aria-pressed="true"] { color:white; background:var(--brand); border-color:var(--brand); }
+#cartStatus { margin-top:18px; padding:12px 16px; border-radius:10px; font-weight:600; line-height:1.55; }
+#cartStatus[data-ok=true] { background:var(--light); color:var(--brand); }
+#cartStatus[data-ok=false] { background:#fef1e6; color:var(--alert); }
+#cartNumbers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:18px; }
+#cartNumbers div { color:var(--muted); padding:0 14px; font-size:13px; }
+#cartNumbers div:first-child { padding-left:0; }
+#cartNumbers div+div { border-left:1px solid var(--line); }
+#cartNumbers strong { display:block; color:var(--ink); font-size:clamp(18px,2.4vw,26px); letter-spacing:-.04em; overflow-wrap:anywhere; }
+#cartScope,.cartHint { font-size:13px; }
+#cartLog { margin-top:14px; }
+#cartLog summary { font-size:14px; color:var(--brand); }
+#cartRows { padding:0; list-style:none; margin-bottom:0; }
+#cartRows li { border-top:1px solid var(--line); padding:10px 0; display:grid; grid-template-columns:100px 1fr 1.5fr; gap:6px; overflow-wrap:anywhere; }
+#cartRows li span { color:var(--muted); }
+#cartRows li.bad strong { color:var(--alert); }
+@media(max-width:620px) {
+  #cartRows li { grid-template-columns:78px 1fr; }
+  #cartRows strong { grid-column:1/-1; }
+  #cartNumbers { grid-template-columns:1fr; gap:10px; }
+  #cartNumbers div,#cartNumbers div+div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; border:0; padding:0; }
+  #cartNumbers strong { text-align:right; }
+}
+@media(max-width:490px) {
+  #cart .tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #cart .tools button { height:auto; min-height:44px; padding:9px 6px; }
+  #cartOpen { grid-column:1/-1; }
+  #cartNumbers strong { font-size:17px; }
+}

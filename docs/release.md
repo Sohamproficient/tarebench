@@ -26,6 +26,8 @@ Run the [browser checks](../CONTRIBUTING.md) and inspect the actual distribution
 | Open `dist/index.html` | The six-move demo opens first. The video, transcript and offline download links resolve relative to the site. |
 | Record the sample item twice, then unplug | One ₹100 line remains. The live weight clears. |
 | Choose Catch a checkout bug | The supplied faulty app matches four of five steps. Its failing decision appears at 200 ms. The corrected example matches all five. |
+| Open `dist/index.html#cart` and select Replay fix | The simulated ₹84 undercharge disappears. The corrected example matches 13 of 13 steps. |
+| Compare quantities without amounts | Only quantity and write coverage is reported. Both `cart-check --amounts` and the `cart-bill` action reject that file. |
 | Try a deliberate error | The second step fails at 300 ms. Comparison against this case is unavailable. |
 | Save a virtual case and reopen it | The timestamps, state and exact grams agree. Basket actions stay separate. |
 | Select a custom case, then Run all 20 | The case stays selected. Save results includes the built-in cases only. |
