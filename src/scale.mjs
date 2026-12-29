@@ -1,6 +1,6 @@
 /** Small, transport-independent decoder. Times are monotonic milliseconds supplied
  * by the caller. No rounding or guessing the unit of an unlabelled frame. */
-export const VERSION = "0.5.0";
+export const VERSION = "0.6.0";
 export const PROFILES = Object.freeze({
   ascii: "ST / US · text",
   "pd2-5": "CAS Type 2 · 5 digits",

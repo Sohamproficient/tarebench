@@ -1,22 +1,60 @@
 # TareBench
 
-**[Try the guided demo](https://sohamproficient.github.io/tarebench/)** · [Download the offline app](https://github.com/Sohamproficient/tarebench/releases/download/v0.5.0/TareBench.html) · [Check an actual till with Fieldbook](https://github.com/Sohamproficient/tarebench-fieldbook)
+**[Try the guided demo](https://sohamproficient.github.io/tarebench/)** · [Download the offline app](https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/TareBench.html) · [Check an actual till with Fieldbook](https://github.com/Sohamproficient/tarebench-fieldbook)
 
 TareBench is an offline simulator for developers who connect retail scales to checkout software. Replay a stream of readings, inspect the bytes and compare your app’s decisions against a test case.
 
 In the [cable test](examples/disconnect.json), the scale reports **500 g**. At **200 ms** the cable comes out. A sample app still allows checkout. TareBench highlights the exact step where it should have stopped.
 
-[32-second introduction](docs/TareBench-intro.mp4) · [Transcript](docs/intro.txt) · [Integration guide](docs/integration.md)
+[32-second introduction](https://github.com/Sohamproficient/tarebench/blob/main/docs/TareBench-intro.mp4) · [Transcript](https://github.com/Sohamproficient/tarebench/blob/main/docs/intro.txt) · [Integration guide](docs/integration.md)
 
-![A simulated load moves, settles at 1,250 g and expires after silence](docs/reading.svg)
+![A simulated load moves, settles at 1,250 g and expires after silence](https://raw.githubusercontent.com/Sohamproficient/tarebench/main/docs/reading.svg)
 
 ## Try it in a minute
 
-1. Download [TareBench.html](TareBench.html) using the download control in the file view. Open the saved file in a browser and choose **Guided demo**. No installation, account, scale or internet connection is needed after download.
+1. Download [TareBench.html](https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/TareBench.html). Open the saved file in a browser and choose **Guided demo**. No installation, account, scale or internet connection is needed after download.
 2. Set tare on a 125 g tray. Add 500 g of sweets, let the reading settle and record it. At ₹200/kg the basket contains **one ₹100 item**. Try a duplicate and unplug the simulated scale.
 3. Choose **Catch a checkout bug**. An example app accepts a reading after the cable comes out. The reading log highlights the failure at **200 ms**. Choose **Try corrected app** to see the same five steps pass.
 
 **Inspect the replay** opens the seven signals from the tray demo instead. Two stable frames are both valid measurements. The example checkout records the first one and waits for a new zero before accepting another item.
+
+## Install the command line and library
+
+With Node.js 20 or newer, install the versioned npm package directly from the GitHub release. It has no runtime dependencies.
+
+```sh
+npm install https://github.com/Sohamproficient/tarebench/releases/download/v0.6.0/tarebench-0.6.0.tgz
+npx tarebench verify
+npx tarebench inputs 2 > signals.json
+```
+
+`verify` checks the reference decoder. Feed `signals.json` to your app and save one [snapshot per signal](docs/integration.md). Then run `npx tarebench compare 2 < observed.json` in a POSIX shell or Windows Command Prompt.
+
+### Catch a regression in GitHub Actions
+
+Copy the [five cable-test inputs](examples/disconnect.inputs.json) into your own test fixtures. Replace the first command below with your adapter. It must write the JSON array produced by your checkout. Add these steps after checking out your repository and setting up its dependencies.
+
+```yaml
+- name: Collect checkout decisions
+  run: node tests/read-scale.mjs tests/disconnect.inputs.json > observed.json
+- name: Check for a stale sale
+  uses: Sohamproficient/tarebench@v0.6.0
+  with:
+    scenario: '2'
+    observations: observed.json
+```
+
+A stale sale gives **Step 2 at 200 ms differs in usable** and fails the job. The action checks both inputs, prints up to ten differences and sets `passed`, `total` and `first-mismatch` (one-based, zero on success). You can also supply a [custom scenario](docs/case-format.md). Use workspace-relative JSON files up to 2 MB each. The action only reads your fixtures and writes the job results. It needs no token or device.
+
+### Try the Posnic parser
+
+With a trusted checkout of [Posnic/POS](https://github.com/Posnic/POS) next to this repository, run the following from the TareBench source directory.
+
+```sh
+node examples/posnic.mjs ../POS | node bin/tarebench.mjs compare 2
+```
+
+The [adapter](examples/posnic.mjs) feeds only the input bytes and cable events to the test. It reads weight and stability from Posnic’s `ScaleReader`, derives the net or gross label from the raw frame and calls `reset()` on cable changes. The [tested parser revision](https://github.com/Posnic/POS/blob/ddf0d85adbd14c0ee00cdb3e6eee630266fd0261/src/scale-parser.js) matched five simulated snapshots. This test excludes the Electron app, real reconnect timing and physical hardware.
 
 ## Explore a recording
 
@@ -32,7 +70,7 @@ Press `/` to search the lab by number, title or state. On a phone, tap **Browse 
 | How do I catch a bad test? | **Try a deliberate error** shows a 1,000× unit mistake at 300 ms. A case that disagrees with the reference cannot grade another app. |
 | Will my parser behave the same way? | **Test another app against this case** exports [signals without answers](examples/disconnect.inputs.json) and compares JSON results from any language. |
 | How do rates and tray weights affect a test basket? | **Virtual scale** lets you set tare, simulate faults and save both a [case](examples/tray.json) and a [basket CSV](examples/tray-basket.csv). |
-| What does one message mean? | **Scale input** decodes pasted text or a CAS Type 2 reply. The [Python model](interop/cas_type2.py) generates simulated CAS replies. |
+| What does one message mean? | **Scale input** decodes pasted text or a CAS Type 2 reply. The [Python model](https://github.com/Sohamproficient/tarebench/blob/main/interop/cas_type2.py) generates simulated CAS replies. |
 | How can I report a real test? | Use **Field report** and the [hardware checklist](docs/scale-checklist.md) to record a specific device, driver and software build. |
 
 ## Test your own checkout
@@ -48,7 +86,7 @@ node bin/tarebench.mjs inputs 2 | node examples/pos-adapter.mjs | node bin/tareb
 ### JavaScript example
 
 ```js
-import {CheckoutStream} from "./src/index.mjs";
+import {CheckoutStream} from "tarebench";
 
 const checkout = new CheckoutStream({profile:"ascii", timeoutMs:2000});
 const bytes = new TextEncoder();
@@ -90,4 +128,4 @@ A useful first contribution is a small reproducible example with an independentl
 
 [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT license](LICENSE)
 
-The offline app embeds two subsets of Inter, copyright 2020 The Inter Project Authors, distributed under the [SIL Open Font License 1.1](web/fonts/OFL.txt). Both notices travel with the HTML.
+The offline app embeds two subsets of Inter, copyright 2020 The Inter Project Authors, distributed under the [SIL Open Font License 1.1](https://github.com/Sohamproficient/tarebench/blob/main/web/fonts/OFL.txt). Both notices travel with the HTML.
