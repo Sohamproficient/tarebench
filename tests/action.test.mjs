@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
-import {cases, compare, inputs, VERSION} from "tarebench";
+import {cases, compare, inputs, VERSION, sampleCart} from "tarebench";
 
 const fixture = name => readFileSync(new URL("../examples/" + name, import.meta.url), "utf8");
 const good = fixture("disconnect.observed.json");
@@ -84,4 +84,22 @@ test("resolve file links before checking the workspace boundary",{skip:process.p
   const {run,root,dir} = setup(t);
   symlinkSync(join(dir,"outside.json"),join(root,"link.json"));
   assert.equal(run("2","link.json").status,2);
+});
+
+test("cart jobs identify the first lost edit and can require amount coverage",t=>{
+  const {run,root}=setup(t);
+  const save=rows=>writeFileSync(join(root,"cart.json"),JSON.stringify(rows));
+  save(sampleCart());
+  assert.equal(run("cart-bill","cart.json").status,0);
+  const lost=sampleCart({keepEdit:false});
+  lost[0].note="private";
+  save(lost);
+  const failed=run("cart","cart.json");
+  assert.equal(failed.status,1);
+  assert.match(failed.output,/first-mismatch=7\n/);
+  assert.match(failed.log,/Step 7 at 1210 ms differs in grams, writes, amountPaise/);
+  assert.doesNotMatch(failed.log+failed.summary,/private|750|330|6600/);
+  save(sampleCart().map(({ms,grams,writes})=>({ms,grams,writes})));
+  assert.match(run("cart","cart.json").summary,/Quantities and writes only/);
+  assert.equal(run("cart-bill","cart.json").status,2);
 });

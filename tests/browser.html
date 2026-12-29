@@ -246,6 +246,42 @@ frame.onload = async () => {
       picker.files = transfer.files;
       await picker.onchange({target:picker});
     };
+    click("beginDemo");
+    by("cart").open = true;
+    click("cartBug");
+    check("Lost edit shows the first mismatched line and its cost",contains("cartStatus","1210 ms") &&
+      contains("cartNumbers","₹84.00") && contains("cartNumbers","₹66.00") && contains("cartNumbers","₹150.00"));
+    const signals = await capture("cartInputs");
+    check("Checkout input excludes the answer key",signals.steps.length===13 &&
+      signals.steps.every(s=>!("amountPaise" in s || "writes" in s)));
+    click("cartFix");
+    const corrected = await capture("cartReport");
+    check("Fixed checkout preserves the edit and accepts the next request",corrected.ok &&
+      corrected.amounts && corrected.passed===13 && by("cartRows").children.length===13 &&
+      corrected.results[6].actual.grams===750 && corrected.results[7].actual.grams===330);
+    const counts = corrected.results.map(({actual:{ms,grams,writes}})=>({ms,grams,writes}));
+    await upload("cartFile",counts);
+    check("A file without prices cannot claim amount coverage",contains("cartStatus","Your file") &&
+      contains("cartScope","No amounts") && !(await capture("cartReport")).amounts && !contains("cartNumbers","₹"));
+    const priced = corrected.results.map(r=>r.actual);
+    priced[6].amountPaise+=1;
+    await upload("cartFile",priced);
+    check("One extra paisa is a billing mismatch even at the right weight",contains("cartStatus","12 / 13") &&
+      contains("cartNumbers","Overcharge") && contains("cartNumbers","₹0.01"));
+    await upload("cartFile",[]);
+    check("A bad import clears any previous result",by("cartReport").disabled && by("cartDetail").hidden);
+    let finishCart;
+    const lateCart = () => by("cartFile").onchange({target:{files:[{size:1,text:()=>new Promise(resolve=>{finishCart=resolve;})}]}});
+    const late = lateCart();
+    click("cartFix");
+    finishCart("[]"); await late;
+    check("Slow files cannot replace a newer replay",contains("cartStatus","Corrected example") && !by("cartReport").disabled);
+    const left = lateCart();
+    click("demoExit"); click("beginDemo");
+    finishCart(JSON.stringify(counts)); await left;
+    check("Leaving the demo cancels pending files",by("cartReport").disabled && contains("cartStatus","cancelled"));
+    click("cartBug"); by("cart").open = false;
+    click("demoExit"); go("lab");
     const testCase = {
       format:"tarebench/1", title:"<b>Check literal text</b>", note:"Local test", settings:{profile:"ascii"},
       steps:[{ms:0, hex:"53 54 2C 47 53 20 31 67 0D", state:"stable", grams:"1",basis:"gross"}]
