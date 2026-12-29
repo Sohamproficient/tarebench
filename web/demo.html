@@ -1,0 +1,71 @@
+<section id="demo" aria-labelledby="demoHeading" hidden>
+  <div class="pagehead">
+    <div><h1 id="demoHeading" tabindex="-1">One tray, one charge</h1>
+    <p>Test a checkout in six moves. All readings and prices are simulated.</p></div>
+    <div class="tools"><button id="demoRestart"><svg class="ic"><use href="#i-restart"/></svg>Start over</button>
+    <button id="demoExit">Exit to lab</button></div>
+  </div>
+  <div class="walkthrough card">
+    <div class="demoStage">
+      <div class="demoTop"><span>Virtual scale</span><span id="demoStatus">Stable · Gross</span></div>
+      <svg class="demoDrawing" viewBox="0 0 500 302" role="img" aria-label="Simulated scale with an empty metal tray" id="demoDrawing">
+        <defs>
+          <linearGradient id="demoSilver" x2=".14" y2="1"><stop stop-color="#f2f7f0"/><stop offset="1" stop-color="#a8c0b9"/></linearGradient>
+          <linearGradient id="demoRim"><stop stop-color="#779b97"/><stop offset=".12" stop-color="#d2e2d9"/><stop offset=".48" stop-color="#edf3ed"/><stop offset=".85" stop-color="#9cb2ad"/><stop offset="1" stop-color="#789991"/></linearGradient>
+          <linearGradient id="demoFront" x2="0" y2="1"><stop stop-color="#fbfffb"/><stop offset="1" stop-color="#d5e3dc"/></linearGradient>
+          <g id="piece">
+            <path d="M0 0l32-12 30 12v20L31 32 0 20Z" fill="#d08939"/>
+            <path d="M0 0l31 12v20L0 20Z" fill="#f8c269"/>
+            <path d="M0 0l32-12 30 12-31 12Z" fill="#ffe2a0"/>
+            <path d="M21-1l10-5 10 3-9 4Z" fill="#739a57"/><path d="M33 5l6-4 6 2-6 3Z" fill="#ae833b"/>
+          </g>
+        </defs>
+        <ellipse cx="250" cy="266" rx="202" ry="22" fill="#041e1c" opacity=".55"/>
+        <g fill="#152f2e"><rect x="86" y="242" width="50" height="31" rx="9"/><rect x="364" y="242" width="50" height="31" rx="9"/></g>
+        <path d="M57 188l29-62q4-10 18-10h292q14 0 18 10l29 62Z" fill="url(#demoSilver)"/>
+        <rect x="56" y="173" width="388" height="86" rx="19" fill="#6a9390"/>
+        <rect x="56" y="169" width="388" height="83" rx="18" fill="url(#demoFront)"/>
+        <rect x="74" y="180" width="232" height="61" rx="10" fill="#193e38"/>
+        <g fill="#a0ffd0" font-family="ui-monospace,Consolas,monospace"><text id="demoWeight" x="250" y="226" font-size="47" font-weight="bold" text-anchor="end">125</text>
+        <text id="demoUnit" x="262" y="224" font-size="24">g</text></g>
+        <g transform="translate(323 184)">
+          <rect width="100" height="22" rx="7" fill="#bfd3cb"/><rect y="30" width="100" height="22" rx="7" fill="#bdd2cb"/>
+          <rect id="demoLamp" y="30" width="100" height="22" rx="7" fill="#217864"/>
+          <g font-size="12" text-anchor="middle" font-weight="700"><text id="demoMode" x="50" y="15" fill="#214b47">NET</text>
+            <text x="50" y="45" fill="white" id="demoLampText">STABLE</text></g>
+        </g>
+        <rect x="117" y="118" width="266" height="27" rx="7" fill="#537c74"/>
+        <path d="M48 100H452l-13 26q-3 8-16 8H77q-13 0-16-8Z" fill="url(#demoRim)"/>
+        <path d="M48 100l48-44q4-4 12-4h284q8 0 12 4l48 44q3 6-8 6H56q-11 0-8-6Z" fill="#e1f0eb"/>
+        <path d="M61 99l46-41h286l46 41Z" fill="#92ada7"/>
+        <g id="demoPieces" style="display:none">
+          <use href="#piece" x="119" y="52"/><use href="#piece" x="185" y="52"/><use href="#piece" x="251" y="52"/><use href="#piece" x="317" y="52"/>
+          <use href="#piece" x="88" y="74"/><use href="#piece" x="154" y="74"/><use href="#piece" x="220" y="74"/><use href="#piece" x="286" y="74"/><use href="#piece" x="352" y="74"/>
+          <use href="#piece" x="153" y="33"/><use href="#piece" x="219" y="33"/><use href="#piece" x="285" y="33"/>
+        </g>
+        <path d="M58 101H442l-5 12H63Z" fill="url(#demoRim)"/>
+      </svg>
+      <div class="demoBalance">
+        <div>Gross<strong id="demoGross">125 g</strong></div>
+        <div>Tare<strong id="demoTare">0 g</strong></div>
+        <div>Net<strong id="demoNet">125 g</strong></div>
+      </div>
+    </div>
+    <div class="demoCoach">
+      <div class="demoSteps" id="demoSteps" aria-hidden="true"></div>
+      <div role="status" aria-atomic="true" id="demoMessage">
+        <div class="eyebrow" id="demoCount"></div>
+        <h2 id="demoTitle"></h2>
+        <p id="demoCopy"></p>
+      </div>
+      <div class="demoReceipt"><div>Test basket <span id="demoItems"></span></div><strong id="demoPrice">₹0.00</strong></div>
+      <button class="primary" id="demoNext"><span id="demoAction"></span><svg class="ic"><use href="#i-arrow"/></svg></button>
+      <button id="demoBug" hidden>Catch a checkout bug →</button>
+      <button id="demoSave" hidden><svg class="ic"><use href="#i-export"/></svg>Save this test case</button>
+    </div>
+  </div>
+  <div class="demoStrip card"><div><span id="demoTimestamp">Signal</span><code id="demoFrame"></code></div>
+    <div><span>Checkout</span><strong id="demoDecision"></strong></div>
+  </div>
+  <p class="demoInfo">This demo runs separately from your Virtual scale basket. You can inspect every signal in Replay lab at the end.</p>
+</section>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Test how a checkout handles changing scale readings, tray weights, repeated signals and lost connections with a local simulator.">
+<meta name="theme-color" content="#103934">
+<title>TareBench · Retail scale diagnostics</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-replay" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M2 5h20l-3 4H5zM8 12h8l4 8H4zM11 16h2"/></symbol>
+<symbol id="i-port" viewBox="0 0 24 24"><path d="M8 3v6m8-6v6M5 9h14v3a7 7 0 0 1-14 0zm7 10v3"/></symbol>
+<symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3h1m8 0v5h5M9 12h6m-6 4h4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.6q-1.2.7-1.2 2.1M12 17h.01"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zm13 0v14"/></symbol>
+<symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><path d="M4 16v4h16v-4m-8-1V3m-5 5 5-5 5 5"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-demo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14m12-14-9 7 9 7z"/></symbol>
+<symbol id="i-forward" viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-library" viewBox="0 0 24 24"><path d="M3 5h3m4 0h11M3 12h3m4 0h11M3 19h3m4 0h11"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+<header><div class="wrap top">
+<div class="logo"><svg viewBox="0 0 42 42" role="img" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#103934"/><path d="M8 12h26l-4 6H12zM16 21h10l5 10H11z" fill="#94f5c4"/><path d="M19 26h4" stroke="#103934" stroke-width="2.6" stroke-linecap="round"/></svg>TareBench<span class="version" id="versionTag">v0.5</span></div>
+<nav aria-label="Workspace">
+<button data-page="lab" aria-pressed="true"><svg class="ic"><use href="#i-replay"/></svg>Replay lab</button>
+<button data-page="virtual" aria-pressed="false"><svg class="ic"><use href="#i-scale"/></svg>Virtual scale</button>
+<button data-page="device" aria-pressed="false"><svg class="ic"><use href="#i-port"/></svg>Scale input</button>
+<button data-page="report" aria-pressed="false"><svg class="ic"><use href="#i-report"/></svg>Field report</button>
+</nav>
+<button id="guide" class="quiet"><svg class="ic"><use href="#i-help"/></svg>Help</button>
+</div></header>
+<main class="wrap">
+<noscript><p class="banner">Save this file and open it in a browser with JavaScript enabled to start the simulator.</p></noscript>
+<!-- DEMO -->
+<section id="lab">
+<div class="pagehead"><div><h1>Scale replay lab</h1><p>Follow a weight from the first signal to the checkout.</p></div>
+<div class="tools"><input id="file" type="file" accept=".json,application/json" hidden>
+<button id="beginDemo"><svg class="ic"><use href="#i-demo"/></svg>Guided demo</button><button id="load"><svg class="ic"><use href="#i-import"/></svg>Open case</button><button id="runAll" class="primary"><svg class="ic"><use href="#i-run"/></svg>Run all 20</button></div></div>
+<div id="suite" class="banner" hidden><span id="suiteText" role="status"></span><div class="tools"><button id="saveSuite">Save results</button><button id="closeSuite" aria-label="Dismiss test results">×</button></div></div>
+<div class="banner bad" id="importWarning" hidden><span id="importMessage" role="alert"></span><button id="dismissImport" aria-label="Dismiss import error">×</button></div>
+<div class="labgrid">
+<aside class="card stack" id="caseBrowser" aria-label="Case library">
+<div class="asidehead"><h2>Test cases</h2><small id="count" aria-live="polite">20</small>
+<button id="browse" aria-expanded="false" aria-controls="caseList"><svg class="ic"><use href="#i-library"/></svg><span>Browse 20 cases</span><svg class="ic"><use href="#i-down"/></svg></button>
+<button id="try" class="quiet">Try a deliberate error <svg class="ic"><use href="#i-arrow"/></svg></button></div>
+<div id="caseList">
+<div class="searchbox"><svg class="ic"><use href="#i-search"/></svg><input id="filterCases" type="search" placeholder="Find a test case" autocomplete="off" maxlength="80" aria-label="Search by case name, number or signal" aria-controls="library" aria-keyshortcuts="/"><kbd>/</kbd></div>
+<div class="scroll" id="library" role="group" aria-label="Built-in test cases"></div>
+<div id="noCases" hidden>No matching cases.<button id="clearFilter">Clear search</button></div>
+</div>
+</aside>
+<div class="workspace">
+<section class="card focus">
+<div class="casehead"><div><div class="eyebrow" id="profile"></div><h2 id="title" tabindex="-1">From motion to stable</h2></div>
+<div class="tools"><button id="save" title="Save case as JSON" aria-label="Save case as JSON"><svg class="ic"><use href="#i-export"/></svg></button>
+<button class="primary" id="play"><svg class="ic"><use id="playIcon" href="#i-play"/></svg><span>Replay</span></button></div></div>
+<p id="note"></p>
+<div class="meter" id="meter">
+<div class="meterleft"><div class="tagline"><span class="lamp"></span><span id="channel">Simulation</span></div>
+<div class="weight"><span id="number">1,250</span><span class="unit">g</span></div>
+<div class="condition"><span class="signal" id="status">Stable</span><span id="basis">Gross</span></div></div>
+<div class="chart"><div class="charthead"><span id="plotLabel">Weight over time</span><span id="elapsed"></span></div>
+<svg id="plot" viewBox="0 0 500 130" role="img" aria-label="Scale readings in grams" preserveAspectRatio="none"></svg>
+<div id="axis"></div></div>
+</div>
+<div class="transport" role="group" aria-label="Replay controls">
+<button id="prevStep" title="Previous reading" aria-label="Previous reading"><svg class="ic"><use href="#i-prev"/></svg></button>
+<button id="nextStep" title="Next reading" aria-label="Next reading"><svg class="ic"><use href="#i-forward"/></svg></button>
+<span id="stepPosition"></span>
+<input id="timeline" type="range" min="1" max="9" value="9" step="1" aria-label="Selected reading">
+<select id="speed" title="Playback speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div class="eval"><div id="decision"></div><div class="scores"><strong id="score"></strong><strong id="compareScore" hidden></strong></div></div>
+</section>
+<section class="card history">
+<div class="blockhead"><div><h2>Reading log</h2><p class="micro">Select a row to inspect the signal.</p></div><div class="choice"><button id="plain" aria-pressed="true">Text</button><button id="binary" aria-pressed="false">Hex</button></div></div>
+
+<div id="appGrade" class="banner" hidden>
+<strong id="appGradeTitle"></strong><p>State and grams show the reference. The App column checks the supplied results.</p>
+<div id="appStep" role="status"></div><button id="nextAppDiff">Next app mismatch →</button></div>
+<div id="conflict" class="warning" hidden>
+<div id="mismatch" role="status"></div>
+<div class="conflictFoot">Review the signals, settings and expectations before comparing another app.
+<button id="nextMismatch">Next mismatch →</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Input</th><th>State</th><th>Grams</th><th id="checkColumn">Check</th></tr></thead><tbody id="log"></tbody></table></div>
+<div class="logfoot"><b id="inspectLabel">Selected input</b><code id="inputDetail"></code>
+Use the arrow keys to move between readings. Amber marks missing weights. Coral marks mismatches.</div>
+</section>
+<details class="card compare" id="comparePanel">
+<summary>Test another app against this case</summary>
+<div class="practice">
+<div><strong>Try the cable test</strong><p>Open case 02 with a simulated app. See what happens when it accepts a weight after the cable is unplugged.</p></div>
+<div class="tools"><button id="buggyApp">Try faulty app</button><button id="fixedApp">Try corrected app</button></div>
+</div>
+<p class="hint">Give a developer the input file. It contains the timed signals without the answers. Import the app’s JSON results and check each step against this case.</p>
+<p id="compareBlocked" class="warning" hidden>Comparison paused. The case disagrees with the reference decoder. Review the highlighted rows and reopen a corrected case.</p>
+<div class="tools"><button id="downloadInputs"><svg class="ic"><use href="#i-export"/></svg>Save inputs</button><button class="primary" id="readExternal"><svg class="ic"><use href="#i-import"/></svg>Compare results</button>
+<input type="file" id="external" accept="application/json,.json" hidden></div>
+<p class="hint">The results file must be an array with one entry per step in order. Include time in milliseconds, state, grams as a string or null, basis and a true or false decision.</p>
+<code class="example" id="exampleShape"></code>
+<div id="externalResult" class="banner" role="status" tabindex="-1" hidden></div>
+<button id="jumpExternal" hidden>Inspect failing signal ↑</button>
+<button id="saveComparison" hidden><svg class="ic"><use href="#i-export"/></svg>Save comparison</button>
+<p class="hint" id="saveComparisonHint" hidden>The JSON report includes times, expected fields, observed values and differences. Review it before sharing.</p>
+</details>
+</div></div>
+</section>
+<section id="virtual" hidden>
+<div class="pagehead"><div><h1>Virtual scale</h1><p>Set a load, simulate a fault or price a test basket.</p></div>
+<div class="tools"><button id="resetTrial"><svg class="ic"><use href="#i-restart"/></svg>Reset trial</button><button id="toLab" class="primary"><svg class="ic"><use href="#i-replay"/></svg>View replay</button></div></div>
+<div class="vgrid">
+<section class="card focus">
+<div class="casehead"><div><h2>Weigh an item</h2></div>
+<select id="simFormat" aria-label="Virtual scale format"><option value="ascii">Text · ST / US</option><option value="pd2-5">CAS · 5 digits</option><option value="pd2-6">CAS · 6 digits</option></select></div>
+<p class="hint" id="formatHint">Start with a moving item, then let it settle. Change the format before the first load.</p>
+<div class="dial">
+<div class="dialtop"><label for="nextG" id="loadLabel">Next load in grams</label><input id="nextG" type="text" autocomplete="off" aria-describedby="gate" value="500" inputmode="numeric"></div>
+<input type="range" id="mass" min="1" max="9999" value="500" step="1" aria-label="Next load slider in grams">
+<div class="weights"><button data-grams="125">125 g</button><button data-grams="250">250 g</button><button data-grams="500">500 g</button><button data-grams="1250">1.25 kg</button></div>
+</div>
+<div class="actions"><button data-action="move">Moving</button><button data-action="settle" class="primary">Settle</button><button data-action="clear">Remove item</button></div>
+<div id="tarePanel">
+<div class="tareRow"><span id="tareInfo"></span><button id="tare" data-action="tare">Set tare</button><button id="removeTray" data-action="removeTray" hidden>Remove tray</button></div>
+<button class="quiet" id="trayExample">Try a 125 g tray with 500 g inside <svg class="ic"><use href="#i-arrow"/></svg></button>
+</div>
+<button id="jumpReading" hidden><span id="miniReading"></span><span>Details ↓</span></button>
+<div class="divider"></div>
+<h3>Test a fault</h3>
+<div class="faults"><button data-action="corrupt">Bad data</button><button data-action="overload">Overload</button><button data-action="silence">Wait 2 s</button><button id="cable" data-action="disconnect">Unplug</button></div>
+<p class="hint">After a fault, remove the item to get a fresh zero. If the cable is unplugged, reconnect first.</p>
+</section>
+<section class="card focus observer" id="readingPanel" tabindex="-1" aria-label="Reading and basket">
+<div class="instrument">
+<div class="tagline"><span class="lamp"></span><span id="displayLabel">Simulated display</span></div>
+<div class="instline"><div class="weight"><span id="trialG"></span><span id="trialUnit" class="unit">g</span></div><span class="signal" id="trialState"></span></div>
+<div id="trayMath" hidden></div>
+<div class="wire"><div><span id="wireLabel">Last input</span><span id="simTime"></span></div><code id="lastWire"></code></div>
+</div>
+<div class="calculation">
+<label for="rate">Price (₹/kg)<input id="rate" type="text" inputmode="decimal" autocomplete="off" value="200" spellcheck="false"></label>
+<div><span>Item amount</span><strong id="itemAmount" aria-live="polite">—</strong></div>
+</div>
+<div id="gate" role="status"></div>
+<button id="take" class="primary"><svg class="ic"><use href="#i-check"/></svg>Record weight</button>
+<div class="divider"></div>
+<div class="casehead"><h2>Test basket</h2><div class="totals"><span id="basketSum"></span><b id="basketAmount" aria-live="polite"></b></div></div>
+<div id="basket"></div>
+<div class="basketFoot"><span>Each test line rounds to the nearest paisa, half up.</span><button id="saveBasket" disabled>Save CSV</button></div>
+</section>
+</div>
+<section class="card tape"><div class="blockhead"><div><h2>Trial log</h2><p class="hint" id="trialSummary"></p></div><button id="saveTrial"><svg class="ic"><use href="#i-export"/></svg>Save case</button></div>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Input</th><th>State</th><th>Grams</th><th>Check</th></tr></thead><tbody id="trialLog"></tbody></table></div>
+<div class="logfoot">Newest signal first. The case file stores the simulated input and expected readings. Save the simulated basket separately with Save CSV.</div></section>
+</section>
+<section id="device" hidden>
+<div class="pagehead"><div><h1>Scale input</h1><p>Inspect samples locally. A pasted reading is never counted as a physical test.</p></div></div>
+<div class="split">
+<section class="card pad">
+<h2>Decode a sample</h2>
+<p class="hint">No device needed. Enter one complete line or a sequence of hex bytes.</p>
+<label>Format<select id="sampleProfile"><option value="ascii">Text · ST / US or plain g and kg</option><option value="pd2-5">CAS Type 2 · 5 digits</option><option value="pd2-6">CAS Type 2 · 6 digits</option></select></label>
+<div class="pair" id="casFields" hidden><label>Configured unit<select id="sampleUnit"><option>kg</option><option>lb</option><option>g</option></select></label>
+<label>Decimal places<select id="samplePlaces"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></label></div>
+<label><span id="sampleLabel">Scale text</span><textarea spellcheck="false" class="mono" id="sample" rows="2" autocomplete="off">ST,NT,+001.250 kg</textarea></label>
+<div class="tools"><button class="primary" id="decode">Decode</button><button id="nextSample">Next example</button></div>
+<div class="box" id="sampleOut" role="status"></div>
+<p class="hint">A text reading without ST or US has unknown stability. CAS units and decimal places come from your settings. Use the device manual to confirm them.</p>
+</section>
+<section class="card pad">
+<h2>Listen to a scale</h2>
+<p class="hint">Optional, read-only Web Serial for compatible continuous text output. Use an isolated test device. Close other apps using the same port first.</p>
+<div class="pair"><label>Baud rate<select id="baud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+<label>Format<select id="mode"><option>8N1</option><option>7E1</option><option>7O1</option><option>8E1</option><option>8O1</option><option>8N2</option></select></label></div>
+<div class="tools"><button class="primary" id="startPort">Choose port</button><button id="stopPort" disabled>Disconnect</button></div>
+<div id="liveOut" class="box" data-tone="idle" role="status">No port connected.</div><p id="serialInfo" class="hint"></p>
+<p class="hint">No commands or calibration changes are sent. This tool cannot poll a CAS scale. Data expires after two seconds of silence. No connection is resumed automatically.</p>
+</section>
+</div>
+</section>
+<section id="report" hidden>
+<div class="pagehead"><div><h1>Field report</h1><p>Record a physical test on one device. No data is transmitted or saved automatically.</p></div>
+<div class="tools"><button id="blank">Blank checklist</button><button class="primary" id="downloadReport"><svg class="ic"><use href="#i-export"/></svg>Save draft</button></div></div>
+<div class="banner">No scale yet? Use the replay lab. Leave these fields empty until you have tested the device. Use fictional products only.</div>
+<form id="observations" class="split" autocomplete="off">
+<section class="card pad">
+<h2>Device &amp; setup</h2>
+<p class="hint">To report to a POS project, test that exact application separately and record its build here.</p>
+<div id="setupFields"></div>
+<div class="divider"></div>
+<h2>Three trial runs</h2>
+<p class="hint">Use a fictional product. Include the unit and any mismatch for each attempt. Leave untested attempts blank.</p>
+<div id="attemptFields"></div>
+</section>
+<section class="card pad">
+<h2>Test observations</h2>
+<p class="hint">Compare the scale display to each result. Mark only checks you ran.</p>
+<div id="checkFields"></div>
+<label>Repeatable steps<textarea name="Steps" rows="3" placeholder="Describe exactly what you did."></textarea></label>
+<label>Expected and observed results<textarea name="Observations" rows="3" placeholder="Include mismatches and any workarounds."></textarea></label>
+<label>Limitations<textarea name="Limitations" rows="2" placeholder="What could you not test?"></textarea></label>
+</section></form>
+<p class="hint">Saved drafts are private Markdown files for your review. Remove identifying information before sharing. No field report can certify a device.</p>
+</section>
+<footer><span>TareBench <span id="version"></span> · Local diagnostics</span><span>Simulations do not establish hardware compatibility.</span></footer>
+</main>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+<h2 id="resetTitle">Reset the trial and basket?</h2>
+<p class="hint">This clears all simulated signals and test items. Save the case and CSV first to keep a copy.</p>
+<div class="tools"><button id="keepTrial" autofocus>Keep trial</button><button class="primary" id="confirmReset">Reset all</button></div>
+</dialog>
+<dialog id="help" aria-label="Using TareBench"><div class="blockhead"><h2>Using TareBench</h2><button id="dismiss" aria-label="Close guide">Close</button></div>
+<ol>
+<li><b>Start with Guided demo.</b> In Replay lab, walk through a sample purchase. Try a duplicate and unplug the scale. The demo has its own basket.</li>
+<li><b>Try the virtual scale.</b> Choose 500 g. Press Moving, then Settle and Record weight. Try to add it again. Remove the item to unlock the next load.</li>
+<li><b>Subtract a tray.</b> In a fresh text trial, press Try a 125 g tray. The display should show 500 g net and ₹100.00 at ₹200/kg. You can also settle a tray, press Set tare, then enter the total weight including the tray.</li>
+<li><b>Find a case.</b> Use the search field or press / in Replay lab. On a phone, select Browse 20 cases.</li>
+<li><b>Replay an event.</b> Press Replay, pause, then resume at any speed. Drag the slider or choose a row to inspect its bytes. Short and long gaps are adjusted for viewing. The decoder always uses the original times.</li>
+<li><b>Inspect failures.</b> Try a deliberate error to see a grams versus kilograms mismatch. The full suite runs only the built-in cases. If a case conflicts with the decoder, fix the case before testing another app.</li>
+<li><b>Test your own sample.</b> Choose Scale input. Paste text or CAS hex. To run a full custom case, save a case, edit the JSON and open it again.</li>
+<li><b>For a physical test,</b> use a separate test session with a known device. Web Serial requires a supported browser and secure context. For field results record the actual device and app tested.</li>
+</ol><p>Use this as a diagnostic aid. It does not measure scale accuracy, approve a sale or modify a device. Nothing is uploaded.</p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script>/* SCRIPT */</script></body></html>
