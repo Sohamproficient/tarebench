@@ -48,7 +48,7 @@ jobs:
           ];
           writeFileSync(file, page.replace(local, links.join('')));
           NODE
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
   deploy:
@@ -64,4 +64,4 @@ jobs:
     steps:
       - name: Deploy the reviewed static files
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
