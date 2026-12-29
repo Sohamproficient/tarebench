@@ -1,0 +1,29 @@
+TareBench | 32-second silent introduction
+All examples use simulated signals.
+
+00–04  Can one tray be billed twice?
+Send the same weight twice and see what the checkout records.
+
+04–08  Start with an empty tray.
+The tray weighs 125 g. Set tare to bring the display back to zero.
+
+08–13  Wait for a stable reading.
+The tray moves and the scale reports 490 g. The reading is on hold.
+The load settles at 625 g including the tray, leaving 500 g of sweets.
+
+13–19  Record one item.
+At ₹200 per kilogram, the sample item costs ₹100. The same signal
+arrives again. A second attempt leaves the basket unchanged.
+A fresh numeric zero is needed before the next item.
+
+19–23  Unplug the scale.
+The displayed reading clears. The single ₹100 item remains in the basket.
+
+23–28  Catch a unit error.
+At 300 ms, the test expects 1,250 g but the signal reports 1.25 g.
+The replay flags the second step, a factor of 1,000 off.
+
+28–32  Try the guided demo.
+Open TareBench.html, choose Guided demo and follow the six moves.
+Explore 20 built-in cases with 100 timed checks.
+To test another app, compare its output with the expected snapshots.

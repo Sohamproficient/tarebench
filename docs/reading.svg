@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 239" role="img" aria-labelledby="t d">
+<title id="t">TareBench diagnostic sequence</title>
+<desc id="d">A moving load settles at 1,250 grams. Two seconds of silence later the reading expires and no weight is usable.</desc>
+<rect width="1000" height="239" rx="22" fill="#103933"/>
+<g font-family="system-ui, sans-serif" fill="#c8e4d9">
+<g font-size="16" font-weight="600" letter-spacing="1.4"><text x="42" y="46">SIMULATED INPUT</text>
+<text x="215" y="101">MOVING</text><text x="484" y="101">STABLE</text><text x="750" y="101">EXPIRED</text></g>
+<g transform="translate(36 76)" fill="#a2f3c6"><path d="M5 4H137L121 32H21Z"/><path d="M45 48H97L123 101H19Z"/><path d="M61 76H81" stroke="#103933" stroke-width="8" stroke-linecap="round"/></g>
+<g stroke="#609083" opacity=".65"><path d="M460 78V200M726 78V200"/><path d="M215 39H944"/></g>
+<g font-size="40" font-weight="600"><text x="215" y="152" fill="#ffe1ad">1,247 g</text><text x="484" y="152" fill="#a2f3c6">1,250 g</text><text x="750" y="152" fill="#ffe1ad">—</text></g>
+<g font-size="17"><text x="215" y="188">Hold for stability</text><text x="484" y="188">Ready for review</text><text x="750" y="188">Silent for 2 s</text></g>
+</g></svg>
