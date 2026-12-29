@@ -5,7 +5,7 @@ import {resolve} from "node:path";
 const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8").replace(/\r\n/g,"\n");
 const modules = [
   "src/scale.mjs", "src/replay.mjs", "src/cases.mjs", "src/serial.mjs",
-  "src/pricing.mjs", "src/bench.mjs", "src/report.mjs", "web/lab.mjs", "web/plot.mjs", "web/controls.mjs",
+  "src/pricing.mjs", "src/cart.mjs", "src/bench.mjs", "src/report.mjs", "web/lab.mjs", "web/plot.mjs", "web/controls.mjs",
   "web/comparison.mjs", "web/device.mjs", "web/bench.mjs", "web/demo.mjs"
 ];
 
