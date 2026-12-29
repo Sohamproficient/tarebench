@@ -1,10 +1,12 @@
 # TareBench
 
+**[Try the guided demo](https://sohamproficient.github.io/tarebench/)** · [Download the offline app](https://github.com/Sohamproficient/tarebench/releases/download/v0.5.0/TareBench.html) · [Check an actual till with Fieldbook](https://github.com/Sohamproficient/tarebench-fieldbook)
+
 TareBench is an offline simulator for developers who connect retail scales to checkout software. Replay a stream of readings, inspect the bytes and compare your app’s decisions against a test case.
 
 In the [cable test](examples/disconnect.json), the scale reports **500 g**. At **200 ms** the cable comes out. A sample app still allows checkout. TareBench highlights the exact step where it should have stopped.
 
-[Offline app](TareBench.html) · [32-second introduction](docs/TareBench-intro.mp4) · [Transcript](docs/intro.txt) · [Integration guide](docs/integration.md)
+[32-second introduction](docs/TareBench-intro.mp4) · [Transcript](docs/intro.txt) · [Integration guide](docs/integration.md)
 
 ![A simulated load moves, settles at 1,250 g and expires after silence](docs/reading.svg)
 
