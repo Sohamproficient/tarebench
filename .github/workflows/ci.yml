@@ -16,7 +16,7 @@ jobs:
           - os: windows-latest
             node: 22
             python: '3.13'
-          - os: macos-latest
+          - os: macos-26-intel
             node: 24
             python: '3.13'
     runs-on: ${{ matrix.os }}
