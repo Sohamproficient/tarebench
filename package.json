@@ -1,0 +1,17 @@
+{
+  "name": "tarebench",
+  "version": "0.5.0",
+  "description": "Replay timed scale data and test how point-of-sale software handles unreliable readings.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "exports": "./src/index.mjs",
+  "bin": { "tarebench": "bin/tarebench.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "verify": "node bin/tarebench.mjs verify",
+    "build": "node tools/build.mjs",
+    "site": "node tools/site.mjs"
+  }
+}
