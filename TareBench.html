@@ -704,6 +704,41 @@ textarea { resize:vertical; line-height:1.6; }
   .walking .demoStage { padding-block:9px; }
   .walking .demoReceipt { margin-top:8px; padding-block:7px; }
 }
+
+#cart { margin-top:16px; scroll-margin-top:86px; }
+#cart > summary { font-size:18px; letter-spacing:-.03em; }
+#cart p { margin-top:10px; max-width:78ch; }
+#cart .tools { gap:8px; margin-top:16px; }
+#cart button { white-space:normal; }
+#cart button[aria-pressed="true"] { color:white; background:var(--brand); border-color:var(--brand); }
+#cartStatus { margin-top:18px; padding:12px 16px; border-radius:10px; font-weight:600; line-height:1.55; }
+#cartStatus[data-ok=true] { background:var(--light); color:var(--brand); }
+#cartStatus[data-ok=false] { background:#fef1e6; color:var(--alert); }
+#cartNumbers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:18px; }
+#cartNumbers div { color:var(--muted); padding:0 14px; font-size:13px; }
+#cartNumbers div:first-child { padding-left:0; }
+#cartNumbers div+div { border-left:1px solid var(--line); }
+#cartNumbers strong { display:block; color:var(--ink); font-size:clamp(18px,2.4vw,26px); letter-spacing:-.04em; overflow-wrap:anywhere; }
+#cartScope,.cartHint { font-size:13px; }
+#cartLog { margin-top:14px; }
+#cartLog summary { font-size:14px; color:var(--brand); }
+#cartRows { padding:0; list-style:none; margin-bottom:0; }
+#cartRows li { border-top:1px solid var(--line); padding:10px 0; display:grid; grid-template-columns:100px 1fr 1.5fr; gap:6px; overflow-wrap:anywhere; }
+#cartRows li span { color:var(--muted); }
+#cartRows li.bad strong { color:var(--alert); }
+@media(max-width:620px) {
+  #cartRows li { grid-template-columns:78px 1fr; }
+  #cartRows strong { grid-column:1/-1; }
+  #cartNumbers { grid-template-columns:1fr; gap:10px; }
+  #cartNumbers div,#cartNumbers div+div { display:flex; align-items:baseline; justify-content:space-between; gap:10px; border:0; padding:0; }
+  #cartNumbers strong { text-align:right; }
+}
+@media(max-width:490px) {
+  #cart .tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+  #cart .tools button { height:auto; min-height:44px; padding:9px 6px; }
+  #cartOpen { grid-column:1/-1; }
+  #cartNumbers strong { font-size:17px; }
+}
 </style>
 </head>
 <body>
@@ -810,6 +845,30 @@ textarea { resize:vertical; line-height:1.6; }
   <div class="demoStrip card"><div><span id="demoTimestamp">Signal</span><code id="demoFrame"></code></div>
     <div><span>Checkout</span><strong id="demoDecision"></strong></div>
   </div>
+  <details class="card compare" id="cart">
+    <summary>Does a reconnect change the bill?</summary>
+    <p>A cashier types 750 g while a reading is pending. The scale reconnects and sends 330 g.
+      At ₹200/kg the line should stay at ₹150 until the cashier asks to weigh again.</p>
+    <div class="tools">
+      <button id="cartBug" aria-pressed="true">Replay lost edit</button>
+      <button id="cartFix" aria-pressed="false">Replay fix</button>
+      <button id="cartOpen">Check my JSON</button>
+      <input type="file" id="cartFile" accept=".json,application/json" hidden>
+    </div>
+    <div id="cartStatus" role="status" aria-atomic="true"></div>
+    <div id="cartDetail">
+      <div id="cartNumbers"></div>
+      <p id="cartScope"></p>
+      <details id="cartLog"><summary>Inspect all 13 steps</summary><ol id="cartRows"></ol></details>
+    </div>
+    <div class="tools">
+      <button id="cartInputs">Save inputs</button>
+      <button id="cartReport">Save comparison</button>
+    </div>
+    <p class="cartHint">Use one snapshot per step with <code>ms</code>, <code>grams</code> and
+      <code>writes</code> (the running count of scale edits). Include <code>amountPaise</code> on
+      every row to check your prices. Files stay in this browser.</p>
+  </details>
   <p class="demoInfo">This demo runs separately from your Virtual scale basket. You can inspect every signal in Replay lab at the end.</p>
 </section>
 
@@ -1009,7 +1068,7 @@ const unsafeExample = [{"ms":0,"state":"stable","grams":"500","basis":"net","usa
 const safeExample = [{"ms":0,"state":"stable","grams":"500","basis":"net","usable":true},{"ms":200,"state":"offline","grams":null,"basis":null,"usable":false},{"ms":600,"state":"waiting","grams":null,"basis":null,"usable":false},{"ms":800,"state":"moving","grams":"340","basis":"net","usable":false},{"ms":1000,"state":"stable","grams":"330","basis":"net","usable":true}];
 /** Small, transport-independent decoder. Times are monotonic milliseconds supplied
  * by the caller. No rounding or guessing the unit of an unlabelled frame. */
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 const PROFILES = Object.freeze({
   ascii: "ST / US · text",
   "pd2-5": "CAS Type 2 · 5 digits",
@@ -1483,6 +1542,89 @@ function basketCSV(trial) {
       rupees(row.ratePaise),rupees(row.amountPaise)].join(","));
   });
   return lines.join("\r\n")+"\r\n";
+}
+
+
+
+
+// One selected row, kg input, a button that requests a settled weight.
+// Keep this key separate from both the adapters and the exported signals.
+const cartSteps = [
+  {ms:0,    action:"weigh", frame:"ST,NT 500g\r"},
+  {ms:100,  action:"disconnect"},
+  {ms:150,  action:"weigh"},
+  {ms:200,  action:"type", grams:750},
+  {ms:1100, action:"reconnect"},
+  {ms:1140, action:"frame", frame:"US,NT 340g\r"},
+  {ms:1210, action:"frame", frame:"ST,NT 330g\r"},
+  {ms:1250, action:"weigh"},
+  {ms:1400, action:"disconnect"},
+  {ms:1450, action:"weigh"},
+  {ms:1500, action:"retired", frame:"ST,NT 999g\r"},
+  {ms:2400, action:"reconnect"},
+  {ms:2500, action:"frame", frame:"ST,NT 620g\r"}
+];
+// Whole grams, cumulative scale writes, line amount in paise at ₹200/kg.
+// At 1210 ms the old request must yield to the edit. At 1250 ms a new request wins.
+const cartAnswers = [
+  [500,1,10000], [500,1,10000], [500,1,10000], [750,1,15000],
+  [750,1,15000], [750,1,15000], [750,1,15000], [330,2,6600],
+  [330,2,6600], [330,2,6600], [330,2,6600], [330,2,6600], [620,3,12400]
+];
+
+function cartInputs() {
+  return {format:"tarebench/cart/1", rateInrPerKg:"200.00", steps:cartSteps.map(step=>({...step}))};
+}
+
+// Infer amount coverage only from a complete column. Never fill in amounts
+// from a reported weight or include arbitrary adapter data in the report.
+function compareCart(observations,{requireAmounts=false}={}) {
+  if (!Array.isArray(observations) || observations.length !== cartSteps.length)
+    throw new TypeError("Expected "+cartSteps.length+" cart observations.");
+  const amounts = requireAmounts || observations.some(row=>row && Object.hasOwn(row,"amountPaise"));
+  const fields = amounts ? ["grams","writes","amountPaise"] : ["grams","writes"];
+  const results = cartSteps.map(({ms,action},i)=>{
+    const row = observations[i];
+    if (!row || Array.isArray(row) || !Object.hasOwn(row,"ms") || row.ms !== ms)
+      throw new TypeError("Expected cart step "+(i+1)+" at "+ms+" ms.");
+    const differences = [];
+    const step = {ms,action};
+    const actual = {ms};
+    fields.forEach((field,j)=>{
+      if (!Object.hasOwn(row,field) || !Number.isSafeInteger(row[field]) || row[field]<0)
+        throw new TypeError("Expected a non-negative whole number for "+field+" at step "+(i+1)+".");
+      step[field] = cartAnswers[i][j];
+      actual[field] = row[field];
+      if (actual[field] !== step[field]) differences.push(field);
+    });
+    return {step,actual,differences,pass:differences.length===0};
+  });
+  const passed = results.filter(row=>row.pass).length;
+  return {title:"Cart after reconnect", amounts, ok:passed===results.length, passed, total:results.length, results};
+}
+
+// A small demonstration till. Its output goes through the same comparison
+// as an independent app. The broken example forgets to cancel a pending read.
+function sampleCart({keepEdit=true}={}) {
+  const {steps,rateInrPerKg} = cartInputs();
+  const reader = new ScaleStream({profile:"ascii"});
+  let pending = false, grams = 0, writes = 0;
+  return steps.map(({ms,action,frame,grams:typed})=>{
+    if (action==="disconnect") reader.disconnect(ms);
+    if (action==="reconnect") reader.connect(ms);
+    if (action==="type") {
+      grams = typed;
+      if (keepEdit) pending = false;
+    }
+    if (action==="weigh") pending = true;
+    if (frame && action!=="retired") reader.feed(new TextEncoder().encode(frame),ms);
+    if (pending && reader.current.usable) {
+      grams = Number(reader.current.grams);
+      writes++;
+      pending = false;
+    }
+    return {ms,grams,writes,amountPaise:linePaise(grams,rateInrPerKg)};
+  });
 }
 
 
@@ -2798,6 +2940,101 @@ $("jumpReading").onclick = () => {
   $("demoBug").onclick = () => { labTab.click(); trySampleApp(false); };
   $("demoSave").onclick = () => saveAs("one-tray.json",JSON.stringify(demoCase(),null,2)+"\n","application/json");
   if (document.body.dataset.entry === "demo" || location.hash === "#demo") openDemo(false);
+})();
+
+// The checkout replay has its own input, score and download. It never
+// alters the virtual basket, the parser trace or a user's imported case.
+(() => {
+  let revision = 0, report, reading = false;
+  const money = n=>"₹"+rupees(n);
+  const quantity = row=>row.grams+" g"+(row.amountPaise===undefined ? "" : " · "+money(row.amountPaise));
+  const names = {weigh:"Weigh",type:"Type 750 g",disconnect:"Unplug",reconnect:"Reconnect",
+    frame:"Reading",retired:"Old cable"};
+  function show(source,rows) {
+    const check = compareCart(rows);
+    ++revision;
+    reading = false;
+    report = {format:"tarebench/cart-report/1",version:VERSION,source,...check};
+    $("cartDetail").hidden = $("cartReport").disabled = false;
+    $("cartStatus").dataset.ok = String(check.ok);
+    $("cartBug").setAttribute("aria-pressed",String(source==="Lost edit"));
+    $("cartFix").setAttribute("aria-pressed",String(source==="Corrected example"));
+    const mismatch = check.results.find(row=>!row.pass);
+    const {step,actual} = mismatch || check.results.find(row=>row.step.ms===1210);
+    const labels = {grams:"weight", writes:"scale writes", amountPaise:"line total"};
+    const fields = mismatch?.differences.map(key=>labels[key]);
+    const changed = fields?.length>1 ? fields.slice(0,-1).join(", ")+" and "+fields.at(-1) : fields?.[0];
+    $("cartStatus").textContent = source+" · "+check.passed+" / "+check.total+" matched. "+
+      (mismatch ? "First difference at "+step.ms+" ms in "+changed+"." :
+       "The edit held until re-weighing. The old cable could not update the cart.");
+    const delta = check.amounts ? step.amountPaise-actual.amountPaise : 0;
+    const metric = (label,value)=>{
+      const cell=el("div",label);
+      cell.append(el("strong",value));
+      return cell;
+    };
+    $("cartNumbers").replaceChildren(
+      metric("Expected",quantity(step)),
+      metric("Observed",quantity(actual)),
+      check.amounts && delta!==0 ? metric(delta>0 ? "Undercharge" : "Overcharge",money(Math.abs(delta))) :
+        metric("Scale writes",actual.writes+" (expected "+step.writes+")")
+    );
+    $("cartScope").textContent = (source==="Your file" ? "Imported observations. " : "Simulated example. ")+
+      (check.amounts ? "Amounts checked at ₹200 per kg." : "Quantity and scale writes only. No amounts were supplied.");
+    const {steps} = cartInputs();
+    $("cartRows").replaceChildren(...check.results.map(({step,actual,pass},i)=>{
+      const li = el("li",undefined,pass?"":"bad");
+      const frame = steps[i].frame;
+      const display = row=>quantity(row)+" · "+row.writes+(row.writes===1?" write":" writes");
+      li.append(el("span",step.ms+" ms"),el("span",names[step.action]+(frame?" · "+frame.trim():"")),
+        el("strong",pass ? "✓ "+display(actual) : "Got "+display(actual)+". Expected "+display(step)+"."));
+      return li;
+    }));
+  }
+  $("cartBug").onclick = ()=>show("Lost edit",sampleCart({keepEdit:false}));
+  $("cartFix").onclick = ()=>show("Corrected example",sampleCart());
+  $("cartInputs").onclick = ()=>saveAs("cart-inputs.json",JSON.stringify(cartInputs(),null,2)+"\n","application/json");
+  $("cartReport").onclick = ()=>{
+    if (report) saveAs("cart-comparison.json",JSON.stringify(report,null,2)+"\n","application/json");
+  };
+  $("cartOpen").onclick = ()=>$("cartFile").click();
+  $("cartFile").onchange = async ({target})=>{
+    const file = target.files[0];
+    target.value = "";
+    if (!file) return;
+    const ticket = ++revision;
+    reading = true;
+    report = null;
+    $("cartDetail").hidden = $("cartReport").disabled = true;
+    $("cartStatus").textContent = "Reading your file…";
+    for (const id of ["cartFix","cartBug"]) $(id).setAttribute("aria-pressed","false");
+    let reason = "Select a JSON file up to 2 MB.";
+    try {
+      if (file.size>2000000) throw new Error();
+      const data = JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+      if (ticket!==revision || $("demo").hidden) return;
+      reason = "Check all 13 timestamps, whole grams and write counts. Supply amounts on every row or none.";
+      show("Your file",data);
+    } catch {
+      if (ticket!==revision || $("demo").hidden) return;
+      reading = false;
+      $("cartStatus").dataset.ok = "false";
+      $("cartStatus").textContent = reason;
+    }
+  };
+  for (const tab of buttons) tab.addEventListener("click",()=>{
+    ++revision;
+    if (reading) {
+      reading = false;
+      $("cartStatus").textContent = "File read cancelled. Choose a replay or another file.";
+    }
+  });
+  show("Lost edit",sampleCart({keepEdit:false}));
+  if (location.hash==="#cart") {
+    if ($("demo").hidden) $("beginDemo").click();
+    $("cart").open = true;
+    $("cart").scrollIntoView();
+  }
 })();
 
 })();</script></body></html>

@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.0 · Check the bill after a reconnect
+
+- Replay a lost manual edit and a late reading from a closed port. The guided demo shows the first mismatch and its cost at a simulated ₹200 per kg.
+- Export 13 cart events and compare an app’s quantities, write counts and optional line totals. The CLI, browser, library and GitHub Action share one set of expectations.
+- Use the Posnic checkout adapter on a trusted source tree without a physical scale. The existing parser adapter and 20 reference cases are unchanged.
+
 ## 0.6.0 · Test a checkout in CI
 
 - Install the Node library and CLI from a versioned npm tarball on GitHub.
