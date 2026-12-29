@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TareBench browser checks</title>
+<style>
+body{font:16px/1.45 system-ui;color:#133530;margin:18px}
+h1{font-size:22px}iframe{flex:none;border:1px solid #a4b7ab;height:760px;display:block}
+#status{font-weight:650} .fail{color:#9e3616}
+.row{display:flex;align-items:start;flex-wrap:wrap;gap:20px}ul{max-width:580px;margin-top:0}
+</style>
+<h1>TareBench browser checks</h1>
+<p id="status">Waiting for the local build. Open this test over a loopback server.</p>
+<div class="row"><iframe id="app" width="390" title="Embedded TareBench"></iframe><ul id="results"></ul></div>
+<script>
+const frame = document.getElementById("app");
+const statusLine = document.getElementById("status");
+let total = 0, failures = 0;
+function check(label, ok) {
+  total++;
+  if (!ok) failures++;
+  const li = document.createElement("li");
+  li.textContent = (ok ? "Pass · " : "FAIL · ")+label;
+  if (!ok) li.className = "fail";
+  document.getElementById("results").append(li);
+}
+frame.onload = async () => {
+  try {
+    const d = frame.contentDocument;
+    const by = id => d.getElementById(id);
+    const click = id => by(id).click();
+    const go = key => d.querySelector('[data-page="'+key+'"]').click();
+    const act = key => d.querySelector('[data-action="'+key+'"]').click();
+    const contains = (id, text) => by(id).textContent.includes(text);
+    const select = (id, val) => {
+      by(id).value = val;
+      by(id).dispatchEvent(new Event("change"));
+    };
+    click("runAll");
+    check("Suite passes", contains("suite","20 / 20") && contains("suite","100 / 100"));
+    const edit = (id,value) => {
+      by(id).value = value;
+      by(id).dispatchEvent(new Event("input",{bubbles:true}));
+    };
+    click("prevStep");
+    check("Previous step selects the earlier reading",contains("stepPosition","8 / 9") && contains("inspectLabel","1750 ms"));
+    click("nextStep");
+    check("Forward stops at the last step",by("nextStep").disabled && contains("stepPosition","9 / 9"));
+    by("log").rows[8].dispatchEvent(new KeyboardEvent("keydown",{key:"Home"}));
+    check("Keyboard selection and one tab stop in the table",contains("stepPosition","1 / 9") &&
+      [...by("log").rows].filter(row=>row.tabIndex===0).length===1);
+    click("try");
+    check("Deliberate error at 300 ms", contains("mismatch","0.3 s") && contains("mismatch","1.25 g") && !by("mismatch").hidden);
+    check("Case mismatch overrides stable guidance",contains("decision","Expected 1,250 g") && by("meter").classList.contains("disagree"));
+    click("binary");
+    check("Hex input shown", contains("inputDetail","53 54"));
+    click("plain");
+    by("log").rows[0].click();
+    check("Reading log selection", contains("number","1,250"));
+    click("play");
+    check("Replay starts", contains("play","Pause") && contains("elapsed","0 s"));
+    go("device");
+    check("Replay stops on exit", contains("play","Replay"));
+    select("sampleProfile","pd2-5");
+    check("Five-digit reply", contains("sampleOut","1,250 g"));
+    select("sampleProfile","pd2-6");
+    click("nextSample");
+    check("Negative flag",contains("sampleOut","Negative"));
+    select("sampleProfile","ascii");
+    by("sample").value = "250g";
+    click("decode");
+    check("Unverified sample",contains("sampleOut","Unverified") && by("sampleOut").dataset.tone==="hold");
+    edit("sample","ST,GS 1\n250g");
+    click("decode");
+    check("Pasted lines never merge into 1250 g",contains("sampleOut","only one reply") && by("sampleOut").dataset.tone==="error");
+    edit("sample","ST,GS 250g\r\n");click("decode");
+    check("Trailing terminator accepted",contains("sampleOut","250 g") && by("sampleOut").dataset.tone==="ready");
+    // Exercise the actual listener UI with a fake port only. Never request a
+    // port from the host, even if the browser supports physical serial I/O.
+    const child = frame.contentWindow;
+    if (by("startPort").disabled) {
+      check("Simulation remains available without Web Serial",contains("serialInfo","unavailable"));
+    } else {
+      const nav = child.navigator;
+      const descriptor = Object.getOwnPropertyDescriptor(nav,"serial");
+      const mockPort = new child.EventTarget();
+      const transcript = [];
+      let send, ready, release;
+      const opened = new Promise(resolve=>ready=resolve);
+      const closing = new Promise(resolve=>release=resolve);
+      mockPort.readable = new child.ReadableStream({start(controller){send=controller;}});
+      mockPort.open = async config => { transcript.push(config); ready(); };
+      mockPort.close = async () => { transcript.push("closing"); await closing; };
+      const fake = { requestPort:async () => mockPort };
+      Object.defineProperty(nav,"serial",{configurable:true,value:fake});
+      const until = async predicate => {
+        const deadline=Date.now()+4000;
+        while (!predicate() && Date.now()<deadline) await new Promise(resolve=>setTimeout(resolve,25));
+        return predicate();
+      };
+      try {
+        if (nav.serial !== fake) throw new Error("Port simulation unavailable");
+        select("mode","7E1");
+        const session = by("startPort").onclick();
+        await Promise.race([opened,session]);
+        check("Simulated port receives the selected settings",transcript[0]?.baudRate===9600 &&
+          transcript[0].dataBits===7 && transcript[0].parity==="even" && transcript[0].stopBits===1);
+        const transmit = value => send.enqueue(new child.TextEncoder().encode(value));
+        transmit("ST,NT 0.");
+        check("Serial prefix cannot produce a sale",await until(()=>contains("liveOut","Incomplete")));
+        transmit("500kg\r\n");
+        check("Simulated live weight reaches the display",await until(()=>contains("liveOut","500 g")));
+        mockPort.dispatchEvent(new child.Event("disconnect"));
+        check("Unplug clears display before close finishes",contains("liveOut","Disconnected") && !contains("liveOut","500 g"));
+        release(); await session;
+        check("Serial reader releases cleanly after disconnect",!mockPort.readable.locked &&
+          transcript[1]==="closing" && !by("startPort").disabled && by("stopPort").disabled);
+      } finally {
+        release();
+        if (descriptor) Object.defineProperty(nav,"serial",descriptor);
+        else delete nav.serial;
+      }
+    }
+    click("guide");
+    check("Guide opens",by("help").open);
+    click("dismiss");
+    go("report");
+    check("Field checks start empty", by("checkFields").children.length===10 &&
+      [...by("checkFields").querySelectorAll("select")].every(s => s.value==="Not tested"));
+    check("Three separate empty hardware attempts", by("attemptFields").querySelectorAll("input").length===3 &&
+      [...by("attemptFields").querySelectorAll("input")].every(input => input.value===""));
+    go("virtual");
+    click("trayExample");
+    check("125 g tray is removed from the gross load", contains("trialG","500") && contains("trayMath","625 g total") && contains("itemAmount","₹100.00"));
+    check("Compact reading shows the net amount",contains("miniReading","500 g · ₹100.00") && !by("jumpReading").hidden);
+    edit("rate","235.95");
+    check("Half a paisa rounds up",contains("itemAmount","₹117.98"));
+    edit("rate","2.555");
+    check("Invalid precision disables recording",by("take").disabled && contains("itemAmount","—"));
+    edit("rate","235.95");click("take");click("take");
+    check("Compact recording confirmation",contains("miniReading","Recorded · ₹117.98"));
+    check("Basket retains original price on duplicate click",contains("basketAmount","₹117.98") && !by("saveBasket").disabled);
+    edit("rate","200");act("clear");edit("nextG","100");act("settle");
+    check("Lighter than tray",contains("trialState","Negative") && by("take").disabled);
+    act("clear");act("removeTray");
+    check("Tray can be cleared at zero",by("removeTray").hidden && !by("tare").hidden);
+    edit("nextG","500");act("settle");edit("nextG","250");
+    check("New number cancels previous pending weight",by("take").disabled && contains("gate","Load changed"));
+    check("Previous weight is visibly marked as held",contains("displayLabel","Previous reading") && contains("trialState","On hold"));
+    act("settle");edit("nextG","12e2");act("settle");
+    check("Exponent notation is rejected",by("take").disabled && by("nextG").getAttribute("aria-invalid")==="true");
+    edit("nextG","250");act("settle");click("take");
+    check("Historical lines are not repriced",contains("basketAmount","₹167.98"));
+    click("resetTrial");
+    check("Reset asks before discarding work",by("resetDialog").open);
+    click("keepTrial");
+    check("Cancel reset preserves data",contains("basketSum","750 g"));
+    click("resetTrial");click("confirmReset");
+    check("Confirmed reset starts with an empty basket",contains("basketAmount","₹0.00") && by("saveBasket").disabled && !by("simFormat").disabled);
+    select("simFormat","pd2-5");
+    check("CAS format does not offer simulated tare",by("tarePanel").hidden);
+    check("Fresh load",by("take").disabled && contains("trialState","Zero"));
+    by("nextG").value="0";
+    act("settle");
+    check("Out of range cannot be recorded",by("take").disabled && contains("toast","whole grams"));
+    d.querySelector('[data-grams="1250"]').click();
+    act("move");
+    check("Motion blocked",by("take").disabled && contains("trialState","Moving"));
+    act("settle");
+    check("Stable accepted",!by("take").disabled && contains("trialG","1,250"));
+    click("take");
+    act("settle");
+    click("take");
+    check("Duplicate blocked",by("take").disabled && contains("basketSum","1,250 g"));
+    act("clear");
+    act("settle");
+    act("silence");
+    check("Stale blocked", by("take").disabled && contains("trialState","Expired"));
+    act("disconnect"); act("connect"); act("settle");
+    check("Reconnect needs a digital zero",by("take").disabled);
+    act("clear"); act("settle"); click("take");
+    check("Second load accepted", contains("basketSum","2,500 g"));
+    click("toLab");
+    check("Trial to replay", contains("title","Virtual scale") && contains("score","passed") && by("mismatch").hidden);
+    // Catch a local export in the harness without writing to the user's Downloads.
+    const capture = async id => {
+      const child = frame.contentWindow;
+      const link = child.HTMLAnchorElement.prototype;
+      const original = link.click;
+      const create = child.URL.createObjectURL;
+      let saved;
+      try {
+        child.URL.createObjectURL = blob => { saved = blob; return create.call(child.URL,blob); };
+        link.click = () => {};
+        click(id);
+        return JSON.parse(await saved.text());
+      } finally { link.click = original; child.URL.createObjectURL = create; }
+    };
+    click("beginDemo");
+    check("Demo starts with an empty tray",!by("demo").hidden && contains("demoGross","125 g") && contains("demoPrice","₹0.00"));
+    click("demoNext");
+    check("Tare subtracts the tray",contains("demoNet","0 g") && contains("demoTare","125 g"));
+    click("demoNext");
+    check("Moving sweets held",contains("demoWeight","490") && contains("demoDecision","hold"));
+    click("demoNext");
+    check("Settled sweets eligible",contains("demoNet","500 g") && contains("demoGross","625 g") && contains("demoDecision","Ready"));
+    click("demoNext");
+    check("Demo records exactly ₹100",contains("demoPrice","₹100.00") && contains("demoItems","1 item"));
+    click("demoNext");
+    check("Repeated stable signal blocked",contains("demoDecision","blocked") && contains("demoPrice","₹100.00"));
+    click("demoNext");
+    check("Demo loses its current weight on unplug",contains("demoStatus","Offline") && contains("demoNet","—") && contains("demoPrice","₹100.00"));
+    const savedDemo = await capture("demoSave");
+    check("Saved demo has only seven signal steps",savedDemo.steps.length===7 && savedDemo.steps.at(-1).event==="disconnect");
+    click("demoBug");
+    check("Faulty app fails on a disconnect",by("comparePanel").open && contains("externalResult","4 / 5 matched") &&
+      contains("externalResult","200 ms") && !by("jumpExternal").hidden && contains("score","5 / 5 passed"));
+    check("App failure is visible next to the passing reference",contains("checkColumn","App") &&
+      by("log").rows[1].classList.contains("failure") && contains("appStep","usable expected false"));
+    click("binary");
+    check("Changing signal view keeps the comparison",by("log").rows[1].classList.contains("failure"));
+    click("plain");
+    const evidence = await capture("saveComparison");
+    check("Simulated results are labelled",evidence.builtInCase===2 && evidence.source==="sample-faulty" &&
+      evidence.results[1].expected.usable===false && evidence.results[1].observed.usable===true);
+    check("App failure appears beside the reference result",contains("compareScore","4 / 5 matched") && !by("compareScore").hidden && by("meter").classList.contains("disagree"));
+    click("prevStep"); click("jumpExternal");
+    check("Inspect selects the failing step",contains("inspectLabel","200 ms") && contains("status","Offline"));
+    click("fixedApp");
+    check("Corrected example passes independently",contains("externalResult","5 / 5 matched") && by("jumpExternal").hidden && contains("compareScore","5 / 5 matched") && !by("meter").classList.contains("disagree"));
+    go("virtual"); click("toLab"); click("beginDemo"); click("demoNext");
+    click("demoRestart");
+    check("Restart clears demo price and progress",contains("demoPrice","₹0.00") && contains("demoCount","1 of 6"));
+    click("demoExit");
+    check("Exit keeps the selected replay",!by("lab").hidden && contains("title","Virtual scale"));
+    click("beginDemo");
+    for (let i=0;i<7;i++) click("demoNext");
+    check("End of demo opens the exact signal replay",contains("title","One tray") && contains("score","7 / 7") && contains("status","Offline"));
+    go("virtual");
+    check("Independent basket survives the guided demo",contains("basketSum","2,500 g"));
+    go("lab");
+    const upload = async (id,value) => {
+      const picker = by(id);
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify(value)],"trial.json",{type:"application/json"}));
+      picker.files = transfer.files;
+      await picker.onchange({target:picker});
+    };
+    const testCase = {
+      format:"tarebench/1", title:"<b>Check literal text</b>", note:"Local test", settings:{profile:"ascii"},
+      steps:[{ms:0, hex:"53 54 2C 47 53 20 31 67 0D", state:"stable", grams:"1",basis:"gross"}]
+    };
+    let resolveImport;
+    const slowRead = by("file").onchange({target:{files:[{size:50,text:()=>new Promise(resolve=>{resolveImport=resolve;})}]}});
+    await upload("file",testCase);
+    resolveImport(JSON.stringify({...testCase,title:"Obsolete import"}));
+    await slowRead;
+    check("Delayed import never overwrites a newer choice",by("title").textContent===testCase.title);
+    check("Import displays title as text",by("title").textContent===testCase.title && !by("title").children.length);
+    check("Custom case decoded",contains("score","1 / 1 passed") && contains("number","1"));
+    by("comparePanel").open = true;
+    const observed = [{ms:0,state:"stable",grams:"1",basis:"gross",usable:true,detail:"private note",more:"private field"}];
+    await upload("external",observed);
+    check("External results agree",contains("externalResult","1 / 1 matched"));
+    check("Passing comparison can be saved",!by("saveComparison").hidden && (await capture("saveComparison")).ok);
+    const slowCompare = by("external").onchange({target:{files:[{size:42,text:()=>new Promise(resolve=>{resolveImport=resolve;})}]}});
+    observed[0].usable = false;
+    await upload("external",observed);
+    check("Incorrect decision found",contains("externalResult","usable expected true, received false"));
+    resolveImport("[]");await slowCompare;
+    check("Stale comparison cannot replace a fresh result",contains("externalResult","usable expected true"));
+    const abandoned = by("external").onchange({target:{files:[{size:42,text:()=>new Promise(resolve=>{resolveImport=resolve;})}]}});
+    go("device"); go("lab");resolveImport("[]");await abandoned;
+    check("Leaving the lab cancels a slow read while keeping the last complete comparison",!by("appGrade").hidden && contains("appStep","usable expected true"));
+    const comparison = await capture("saveComparison");
+    check("Saved diff omits raw bytes, names and notes",!comparison.ok && comparison.results[0].differences[0]==="usable" &&
+      !JSON.stringify(comparison).includes("53 54") && !JSON.stringify(comparison).includes("literal text") && !JSON.stringify(comparison).includes("private"));
+    await upload("external",[]);
+    check("Invalid file clears stale comparison and table marks",by("saveComparison").hidden &&
+      by("appGrade").hidden && contains("checkColumn","Check") && !by("log").rows[0].classList.contains("failure"));
+    check("Missing steps rejected",contains("externalResult","Cannot compare"));
+    await upload("file",{...testCase,steps:[{ms:0,event:"disconnect",state:"stable",grams:"500"}]});
+    check("Offline test cannot claim a stable reading",contains("toast","offline") && by("title").textContent===testCase.title);
+    await upload("file",{...testCase,format:"bad"});
+    check("Invalid file leaves the active case intact",by("title").textContent===testCase.title && contains("toast","Cannot load"));
+    await upload("file",{...testCase,steps:[
+      {ms:0,event:"tick",state:"stable",grams:"1"}, {...testCase.steps[0],ms:1,grams:"1000"}
+    ]});
+    check("Bad answer key can be inspected but cannot pass an app",contains("score","2 of 2 failed") &&
+      by("readExternal").disabled && by("downloadInputs").disabled && !by("compareBlocked").hidden && contains("mismatch","step 1"));
+    click("nextMismatch");
+    check("Next mismatch visits each problem",contains("mismatch","step 2"));
+    click("nextMismatch");
+    check("Next mismatch wraps to the first error",contains("mismatch","step 1"));
+    await upload("file",savedDemo);
+    check("Corrected case unlocks comparison",!by("readExternal").disabled && !by("downloadInputs").disabled && by("compareBlocked").hidden);
+    click("runAll");
+    check("Previous external results cleared",by("externalResult").hidden);
+    check("The suite leaves an imported case selected",contains("title","One tray") && contains("score","7 / 7"));
+    const receipt = await capture("saveSuite");
+    check("Suite export includes only built-in simulated snapshots",
+      receipt.format==="tarebench/suite-1" && receipt.passed===100 && receipt.total===100 &&
+      receipt.passedCases===20 && receipt.cases.length===20 && receipt.evidence==="simulated" &&
+      receipt.cases.every(c=>!c.failures.length) && !JSON.stringify(receipt).includes(savedDemo.title));
+    click("closeSuite");
+    check("Dismissing results leaves the case open",by("suite").hidden && contains("title","One tray"));
+    const keys = (id,key)=>by(id).dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+    const shown = () => [...by("library").children].filter(n=>!n.hidden);
+    const resize = width => { frame.width=width; frame.getBoundingClientRect(); };
+    resize(390);
+    click("browse");
+    check("Phone case list opens and focuses search",d.activeElement===by("filterCases") && by("browse").getAttribute("aria-expanded")==="true");
+    edit("filterCases","battery-not-found");
+    check("Search has a recoverable empty state",!by("noCases").hidden && !shown().length);
+    click("clearFilter");
+    check("Clear restores all cases",by("noCases").hidden && shown().length===20);
+    edit("filterCases","cable unplug");
+    check("Case search matches multiple terms",shown().some(b=>b.textContent.includes("Cable unplugged")));
+    edit("filterCases","02");
+    keys("filterCases","Enter");
+    check("Return opens the requested case and closes the phone list",shown().length===1 && contains("title","Cable unplugged") &&
+      by("browse").getAttribute("aria-expanded")==="false" && d.activeElement===by("title"));
+    keys("title","/");
+    keys("filterCases","Escape");
+    check("Search shortcut and Escape clear the filter",d.activeElement===by("filterCases") && shown().length===20);
+    keys("filterCases","Escape");
+    check("Second Escape closes the list",d.activeElement===by("browse") && by("browse").getAttribute("aria-expanded")==="false");
+    by("library").querySelector("button").click();
+    select("speed","2"); click("play"); click("play");
+    check("Pause leaves the first sample in place",contains("play","Resume") && contains("elapsed","0 s"));
+    click("nextStep"); click("play"); select("speed","4"); click("play");
+    check("Resume and speed changes preserve the clock",contains("play","Resume") && contains("elapsed","0.25 s"));
+    edit("timeline","4");
+    check("Slider selects a step, reading and log row",contains("inspectLabel","750 ms") &&
+      contains("number","1,318") && contains("play","Resume") && by("log").rows[3].tabIndex===0);
+    click("play");click("guide");
+    check("Opening help pauses a running replay",contains("play","Resume") && by("help").open && contains("inspectLabel","750 ms"));
+    click("dismiss");
+    const bounds = by("plot").getBoundingClientRect();
+    by("plot").dispatchEvent(new MouseEvent("click",{clientX:bounds.left+bounds.width/2}));
+    check("Clicking a chart selects the closest signal",contains("stepPosition","5 / 9") && by("timeline").value==="5");
+    by("log").rows[6].click();click("play");click("play");
+    check("Playback resumes from a selected log row",contains("inspectLabel","1500 ms"));
+    edit("timeline","9");select("speed","1");
+    check("The last sample resets playback",contains("play","Replay") && by("nextStep").disabled);
+    await upload("file",testCase);
+    check("Single reading has one timestamp and no active playback controls",contains("plotLabel","Single reading") &&
+      by("axis").textContent==="0 s" && by("timeline").disabled && by("speed").disabled && by("play").disabled);
+    const first = testCase.steps[0];
+    await upload("file",{...testCase,steps:[first,first]});
+    check("Equal timestamps use step numbers without inventing elapsed time",contains("plotLabel","Weight by step") &&
+      contains("axis","Step 2") && contains("elapsed","0 s"));
+    await upload("external",[observed[0],observed[0]]);
+    check("Repeated times retain independent failures",contains("appStep","Step 1") && !by("nextAppDiff").hidden);
+    click("nextAppDiff");click("runAll");
+    check("Suite run preserves the selected app difference",contains("appStep","Step 2") && contains("appGradeTitle","0 / 2 matched") &&
+      !by("appGrade").hidden && by("log").rows[1].classList.contains("failure"));
+    click("nextAppDiff");click("closeSuite");
+    check("Next app mismatch wraps at the end",contains("appStep","Step 1"));
+    await upload("file",{...testCase,steps:[first,{...first,ms:1}]});
+    check("One millisecond has two distinct axis labels",by("axis").children.length===2 && contains("axis","0.001 s"));
+    resize(320);
+    const fits = root => [...root.querySelectorAll(".casehead,.meter,.transport,.dial,.demoCoach,.instrument,.calculation,.pagehead,.actions,.weights,.faults,.blockhead,.basketLine,.chart,#axis,.instline,.check,.searchbox,.asidehead,.top,.tagline,.condition")]
+      .every(n=>!n.clientWidth || n.scrollWidth <= n.clientWidth+1);
+    const interrupted = by("file").onchange({target:{files:[{size:420,text:()=>new Promise(resolve=>{resolveImport=resolve;})}]}});
+    click("beginDemo");
+    resolveImport(JSON.stringify(savedDemo)); await interrupted; click("demoExit");
+    check("A late file read during the demo cannot switch the previous case",by("title").textContent===testCase.title);
+    const long = {...testCase,title:"W".repeat(80),note:"N".repeat(400),
+      steps:Array.from({length:1000},(_,ms)=>({...first,ms}))};
+    await upload("file",long);
+    const trace = by("plot").querySelector("#trace");
+    check("1,000 signals and maximum labels fit at 320 px",by("log").rows.length===1000 && fits(d) &&
+      contains("stepPosition","1000 / 1000") && d.documentElement.scrollWidth<=d.documentElement.clientWidth+1);
+    edit("timeline","500");
+    const scroller = by("log").closest(".tablewrap");
+    const visible = i => {
+      const row = by("log").rows[i].getBoundingClientRect();
+      const head = scroller.querySelector("thead").getBoundingClientRect();
+      return row.top>=head.bottom-1 && row.bottom<=scroller.getBoundingClientRect().bottom+1;
+    };
+    check("Long replays reuse the chart and scroll to the active input",trace && by("plot").querySelector("#trace")===trace &&
+      visible(499) && contains("inspectLabel","499 ms") && by("timeline").value==="500");
+    click("binary");
+    check("Changing the wire view keeps the selected row visible",visible(499) && contains("inputDetail","53 54"));
+    click("plain");
+    by("log").rows[499].dispatchEvent(new KeyboardEvent("keydown",{key:"End"}));
+    check("Keyboard navigation can reach the last of 1,000 signals",visible(999) && contains("inspectLabel","999 ms"));
+    await upload("file",{...long,steps:long.steps.concat({...first,ms:1000})});
+    check("One step over the limit leaves a clear error beside the current case",
+      !by("importWarning").hidden && contains("importMessage","1000") && contains("importMessage",long.title) && by("log").rows.length===1000);
+    click("dismissImport");
+    check("Dismiss import error retains valid data",by("importWarning").hidden && contains("title",long.title));
+    const signal = "ST,NT 999999.123456g\r";
+    const hex = Array.from(new TextEncoder().encode(signal),b=>b.toString(16).padStart(2,"0")).join(" ");
+    await upload("file",{...testCase,steps:[{...first,hex,grams:"999999.123456",basis:"net",ms:86400000}]});
+    check("Long weights and an end-of-day clock stay exact",contains("number","999,999.123456") && contains("elapsed","86400 s") &&
+      contains("score","1 / 1") && fits(d) && by("importWarning").hidden);
+    by("library").querySelector("button").click();
+    go("virtual"); click("resetTrial");click("confirmReset"); select("simFormat","ascii");
+    act("settle");by("nextG").value="125";click("tare");
+    check("A restored field cannot tare the previous load",by("take").disabled && by("tare").disabled && !by("tare").hidden && contains("trialState","On hold"));
+    act("settle");by("nextG").value="250";click("take");
+    check("A restored field cannot record the previous load",by("take").disabled && contains("basketSum","0 g"));
+    edit("nextG","9999");edit("rate","999999.99");act("settle");
+    check("The largest simulated price and load fit a phone",contains("itemAmount","₹9,998,999.90") && fits(d));
+    click("take");
+    check("Full amount retained in basket",contains("basketAmount","₹9,998,999.90") && fits(d));
+    act("disconnect");
+    check("Disconnected scale has no orphaned weight unit",by("trialUnit").hidden && contains("trialG","—") && by("take").disabled);
+    act("connect");act("clear");act("settle");
+    go("lab");click("runAll");
+    for (const width of [320,350,365,375,390,415,416,430,500,570,571,600,650,651,740,768,850,851,900,950,951,960,1024,1100,1101,1200,1366,1600]) {
+      resize(width);
+      const bad = [];
+      if (child.innerWidth!==width) bad.push("width "+child.innerWidth);
+      for (const page of ["lab","device","report","virtual"]) {
+        go(page);
+        if (!fits(d) || d.documentElement.scrollWidth > d.documentElement.clientWidth+1) bad.push(page);
+      }
+      click("beginDemo");
+      for (let n=0;n<=6;n++) {
+        if (n) click("demoNext");
+        if (!fits(d) || d.documentElement.scrollWidth > d.documentElement.clientWidth+1) bad.push("demo "+n);
+      }
+      check("Page and controls fit at "+width+" px"+(bad.length ? " · "+bad.join(", "):""),!bad.length);
+    }
+    frame.width = 390;
+    go("lab");
+    click("runAll");
+    by("library").querySelector("button").click();
+    click("play");
+    const deadline = Date.now()+9000;
+    while (contains("play","Pause") && Date.now()<deadline) await new Promise(resolve=>setTimeout(resolve,100));
+    check("Playback completes", contains("play","Replay") && contains("elapsed","2 s") && contains("number","1,250"));
+  } catch (err) {
+    check(String(err),false);
+  }
+  statusLine.textContent = (total-failures)+" / "+total+" checks passed. "+failures+" failed.";
+};
+frame.src="../TareBench.html";
+</script>
+</html>
