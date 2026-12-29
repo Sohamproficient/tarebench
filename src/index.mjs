@@ -4,3 +4,4 @@ export { cases } from "./cases.mjs";
 export { listen } from "./serial.mjs";
 export { LoadLatch, VirtualScale, CheckoutStream } from "./bench.mjs";
 export { ratePaise, linePaise, rupees, basketCSV } from "./pricing.mjs";
+export { cartInputs, compareCart, sampleCart } from "./cart.mjs";
