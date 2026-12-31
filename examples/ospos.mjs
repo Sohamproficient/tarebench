@@ -3,16 +3,10 @@ import {spawnSync} from "node:child_process";
 import {existsSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {VirtualScale, rupees} from "../src/index.mjs";
+import {VirtualScale, rupees, completeEan as ean13} from "../src/index.mjs";
 
 const weight = "02{I:5}{W:5}";
 const price = "03{I:5}{P:5}";
-
-function ean13(payload) {
-  if (!/^\d{12}$/.test(payload)) throw new Error("Expected twelve digits");
-  const sum = [...payload].reduce((n, d, i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
-  return payload + (10 - sum % 10) % 10;
-}
 
 // Generate each load independently. Keep the expected result out of PHP's input.
 export function labels() {
@@ -36,6 +30,19 @@ export function labels() {
 }
 
 export function casesFor(mode) {
+  if (mode === "prefixes" || mode === "unanchored") {
+    const anchor = mode === "prefixes" ? "^" : "";
+    const a = anchor + weight, b = anchor + "20{I:5}{W:5}";
+    const rows = [
+      {code:"2023456002341", item:"23456", quantity:0.234},
+      {code:"2013456002342", item:"13456", quantity:0.234},
+      {code:"0212345002346", item:"12345", quantity:0.234},
+      {code:"4006381333931", item:"4006381333931", quantity:1}
+    ];
+    return [[a,b],[b,a]].flatMap(formats => rows.map(({code,item,quantity}) => ({
+      input:{formats,code}, expected:{item,quantity,price:null}
+    })));
+  }
   if (mode === "receiving") {
     // Put weight last to isolate total calculation even on the old parser.
     const loads = labels().filter(row => row.costAtTen);
@@ -119,12 +126,12 @@ function run(args) {
     return;
   }
   if (args.length === 0 || args.length > 2 || args[0].startsWith("-") ||
-      (args.length === 2 && args[1] !== "--receiving"))
-    throw new Error("Usage: node examples/ospos.mjs --labels | <trusted-ospos-directory> [--receiving]");
+      (args.length === 2 && !["--receiving","--prefixes","--unanchored"].includes(args[1])))
+    throw new Error("Usage: node examples/ospos.mjs --labels | <trusted-ospos-directory> [--receiving | --prefixes | --unanchored]");
   const root = resolve(args[0]);
   if (!existsSync(resolve(root, "app/Libraries/Token_lib.php")))
     throw new Error("Expected an OSPOS checkout with app/Libraries/Token_lib.php");
-  const mode = args.length === 2 ? "receiving" : "parser";
+  const mode = args.length === 2 ? args[1].slice(2) : "parser";
   const cases = casesFor(mode);
   const php = spawnSync("php", ["-r", driver, "--", root, mode], {
     input: JSON.stringify(cases.map(row => row.input)), encoding: "utf8", timeout: 15000
