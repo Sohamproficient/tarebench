@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 840 1188" role="img" aria-labelledby="title desc">
+<title id="title">TareBench test labels for Open Source POS</title>
+<desc id="desc">Six synthetic EAN-13 labels to check four net weights, a price and a plain item. For isolated testing only.</desc>
+<rect width="840" height="1188" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#132f38">
+<path d="M44 46h28M58 46v22M49 68h18" fill="none" stroke="#006d61" stroke-width="5"/>
+<text x="84" y="65" font-weight="bold" font-size="24">TareBench</text>
+<text x="796" y="63" text-anchor="end" fill="#006d61" font-size="15" letter-spacing="1.4" font-weight="bold">OPEN SOURCE POS  /  EAN-13</text>
+<path d="M44 88H796" stroke="#94aba8"/>
+<text x="44" y="137" font-size="36" font-weight="bold">Scale barcode test sheet</text>
+<text x="44" y="171" font-size="18">Use a test register only. Scan each label, swap the format order and repeat.</text>
+<g transform="translate(44 204)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">1 g</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">Item 12345</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM10 0h2v134H10ZM16 0h4v134H16ZM24 0h4v134H24ZM32 0h2v134H32ZM38 0h2v134H38ZM44 0h4v134H44ZM50 0h8v134H50ZM60 0h2v134H60ZM64 0h2v134H64ZM72 0h4v134H72ZM78 0h4v134H78ZM88 0h2v134H88ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h6v134H114ZM124 0h2v134H124ZM128 0h6v134H128ZM138 0h2v134H138ZM142 0h6v134H142ZM152 0h2v134H152ZM156 0h4v134H156ZM164 0h4v134H164ZM170 0h2v134H170ZM174 0h6v134H174ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">0212345000014</text>
+</g>
+<g transform="translate(428 204)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">234 g</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">Item 12345</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM10 0h2v134H10ZM16 0h4v134H16ZM24 0h4v134H24ZM32 0h2v134H32ZM38 0h2v134H38ZM44 0h4v134H44ZM50 0h8v134H50ZM60 0h2v134H60ZM64 0h2v134H64ZM72 0h4v134H72ZM78 0h4v134H78ZM88 0h2v134H88ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h6v134H114ZM124 0h2v134H124ZM128 0h4v134H128ZM134 0h4v134H134ZM142 0h2v134H142ZM152 0h2v134H152ZM156 0h2v134H156ZM160 0h6v134H160ZM170 0h2v134H170ZM174 0h2v134H174ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">0212345002346</text>
+</g>
+<g transform="translate(44 468)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">500 g</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">Item 12345</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM10 0h2v134H10ZM16 0h4v134H16ZM24 0h4v134H24ZM32 0h2v134H32ZM38 0h2v134H38ZM44 0h4v134H44ZM50 0h8v134H50ZM60 0h2v134H60ZM64 0h2v134H64ZM72 0h4v134H72ZM78 0h4v134H78ZM88 0h2v134H88ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h6v134H114ZM124 0h2v134H124ZM128 0h2v134H128ZM134 0h6v134H134ZM142 0h6v134H142ZM152 0h2v134H152ZM156 0h6v134H156ZM166 0h2v134H166ZM170 0h4v134H170ZM176 0h4v134H176ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">0212345005002</text>
+</g>
+<g transform="translate(428 468)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">1,234 g</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">Item 12345</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM10 0h2v134H10ZM16 0h4v134H16ZM24 0h4v134H24ZM32 0h2v134H32ZM38 0h2v134H38ZM44 0h4v134H44ZM50 0h8v134H50ZM60 0h2v134H60ZM64 0h2v134H64ZM72 0h4v134H72ZM78 0h4v134H78ZM88 0h2v134H88ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h4v134H114ZM122 0h4v134H122ZM128 0h4v134H128ZM134 0h4v134H134ZM142 0h2v134H142ZM152 0h2v134H152ZM156 0h2v134H156ZM160 0h6v134H160ZM170 0h2v134H170ZM176 0h6v134H176ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">0212345012345</text>
+</g>
+<g transform="translate(44 732)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">Price 500</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">Item 00123</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM8 0h8v134H8ZM18 0h2v134H18ZM26 0h4v134H26ZM32 0h2v134H32ZM40 0h4v134H40ZM46 0h2v134H46ZM52 0h4v134H52ZM60 0h2v134H60ZM66 0h2v134H66ZM72 0h4v134H72ZM78 0h8v134H78ZM88 0h2v134H88ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h6v134H114ZM124 0h2v134H124ZM128 0h2v134H128ZM134 0h6v134H134ZM142 0h6v134H142ZM152 0h2v134H152ZM156 0h6v134H156ZM166 0h2v134H166ZM170 0h2v134H170ZM174 0h2v134H174ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">0300123005006</text>
+</g>
+<g transform="translate(428 732)">
+<rect width="368" height="248" rx="10" fill="white" stroke="#adc4c1" stroke-width="1.6"/>
+<text x="20" y="38" font-size="24" font-weight="bold">Plain item</text>
+<text x="348" y="36" font-size="17" text-anchor="end" fill="#005f56">No match</text>
+<path transform="translate(89 59)" fill="#000" d="M0 0h2v134H0ZM4 0h2v134H4ZM12 0h4v134H12ZM18 0h2v134H18ZM26 0h4v134H26ZM32 0h2v134H32ZM36 0h2v134H36ZM42 0h6v134H42ZM50 0h2v134H50ZM56 0h6v134H56ZM68 0h4v134H68ZM74 0h2v134H74ZM78 0h2v134H78ZM84 0h6v134H84ZM92 0h2v134H92ZM96 0h2v134H96ZM100 0h6v134H100ZM110 0h2v134H110ZM114 0h6v134H114ZM124 0h2v134H124ZM128 0h6v134H128ZM138 0h2v134H138ZM142 0h6v134H142ZM152 0h2v134H152ZM156 0h4v134H156ZM164 0h4v134H164ZM170 0h2v134H170ZM176 0h6v134H176ZM184 0h2v134H184ZM188 0h2v134H188Z"/>
+<text x="184" y="226" text-anchor="middle" font-family="monospace" font-size="20" letter-spacing="2.3" fill="#000">2000000000015</text>
+</g>
+<path d="M44 1014H796" stroke="#94aba8"/>
+<text x="44" y="1050" font-size="17" font-weight="bold">Weight</text>
+<text x="125" y="1050" font-family="monospace" font-size="19">02{I:5}{W:5}</text>
+<text x="428" y="1050" font-size="17" font-weight="bold">Price</text>
+<text x="495" y="1050" font-family="monospace" font-size="19">03{I:5}{P:5}</text>
+<text x="44" y="1090" font-size="17">Keep all 13 digits. The 234 g label should give 0.234 kg in either order.</text>
+<text x="44" y="1129" font-size="15" fill="#006d61" font-weight="bold">SYNTHETIC DATA ONLY</text>
+<text x="796" y="1129" font-size="15" text-anchor="end">github.com/Sohamproficient/tarebench</text>
+</g>
+</svg>

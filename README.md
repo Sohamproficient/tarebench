@@ -6,6 +6,8 @@ TareBench is an offline simulator for developers who connect retail scales to ch
 
 **[Replay an ₹84 checkout error](https://sohamproficient.github.io/tarebench/#cart)** · A cashier types 750 g. A scale reconnects and replaces it with 330 g. See the simulated bill drop from ₹150 to ₹66, then switch to the corrected example. [Run this test against your checkout](docs/checkout.md).
 
+**[Try a 234 g barcode in Open Source POS](docs/ospos.md)** · Enter `0212345002346` with two barcode formats, swap their order and check that the weight stays at 0.234 kg. [Print six sample labels](docs/ospos-labels.svg) or [run the PHP comparison](examples/ospos.mjs).
+
 In the [cable test](examples/disconnect.json), the scale reports **500 g**. At **200 ms** the cable comes out. A sample app still allows checkout. TareBench highlights the exact step where it should have stopped.
 
 [32-second introduction](https://github.com/Sohamproficient/tarebench/blob/main/docs/TareBench-intro.mp4) · [Transcript](https://github.com/Sohamproficient/tarebench/blob/main/docs/intro.txt) · [Integration guide](docs/integration.md)
