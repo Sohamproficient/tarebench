@@ -51,6 +51,13 @@ try {
   assert.match(await page.locator("#externalResult").innerText(),/4 \/ 5 matched/);
   await page.locator("#fixedApp").click();
   assert.match(await page.locator("#externalResult").innerText(),/5 \/ 5 matched/);
+  for (const entry of ["/TareBench.html","/"]) {
+    await page.goto(base+entry+"#barcode");
+    await page.locator("#bcPreview img").waitFor({state:"visible",timeout:5000});
+    assert.match(await page.locator("#bcDelta").innerText(),/421\.40/);
+    await page.locator("#bcAnchor").check();
+    assert.equal(await page.locator("#bcFirstTotal").innerText(),"₹46.80");
+  }
   assert.deepEqual(errors,[]);
 } finally {
   try { await browser?.close(); } finally { server.close(); }

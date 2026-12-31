@@ -16,6 +16,7 @@
 <symbol id="i-replay" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
 <symbol id="i-scale" viewBox="0 0 24 24"><path d="M2 5h20l-3 4H5zM8 12h8l4 8H4zM11 16h2"/></symbol>
 <symbol id="i-port" viewBox="0 0 24 24"><path d="M8 3v6m8-6v6M5 9h14v3a7 7 0 0 1-14 0zm7 10v3"/></symbol>
+<symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M6 5v14M11 5v14M14 5v14M20 5v14M17 5v14"/></symbol>
 <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3h1m8 0v5h5M9 12h6m-6 4h4"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.6q-1.2.7-1.2 2.1M12 17h.01"/></symbol>
 <symbol id="i-run" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zm13 0v14"/></symbol>
@@ -34,11 +35,12 @@
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </defs></svg>
 <header><div class="wrap top">
-<div class="logo"><svg viewBox="0 0 42 42" role="img" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#103934"/><path d="M8 12h26l-4 6H12zM16 21h10l5 10H11z" fill="#94f5c4"/><path d="M19 26h4" stroke="#103934" stroke-width="2.6" stroke-linecap="round"/></svg>TareBench<span class="version" id="versionTag">v0.5</span></div>
+<div class="logo"><svg viewBox="0 0 42 42" role="img" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#103934"/><path d="M8 12h26l-4 6H12zM16 21h10l5 10H11z" fill="#94f5c4"/><path d="M19 26h4" stroke="#103934" stroke-width="2.6" stroke-linecap="round"/></svg>TareBench<span class="version" id="versionTag">v0.8</span></div>
 <nav aria-label="Workspace">
 <button data-page="lab" aria-pressed="true"><svg class="ic"><use href="#i-replay"/></svg>Replay lab</button>
 <button data-page="virtual" aria-pressed="false"><svg class="ic"><use href="#i-scale"/></svg>Virtual scale</button>
 <button data-page="device" aria-pressed="false"><svg class="ic"><use href="#i-port"/></svg>Scale input</button>
+<button data-page="barcode" aria-pressed="false"><svg class="ic"><use href="#i-barcode"/></svg>Barcode lab</button>
 <button data-page="report" aria-pressed="false"><svg class="ic"><use href="#i-report"/></svg>Field report</button>
 </nav>
 <button id="guide" class="quiet"><svg class="ic"><use href="#i-help"/></svg>Help</button>
@@ -191,6 +193,63 @@ Use the arrow keys to move between readings. Amber marks missing weights. Coral 
 </section>
 </div>
 </section>
+<section id="barcode" hidden>
+<div class="pagehead"><div><h1>Barcode lab</h1><p>Check a scale label against your till. All data stays on this device.</p></div>
+<div class="tools"><button id="bcReset"><svg class="ic"><use href="#i-restart"/></svg>Reset example</button>
+<button id="bcDownload"><svg class="ic"><use href="#i-export"/></svg>Save SVG</button>
+<button id="bcPrint" class="primary">Print label</button></div></div>
+<button id="bcJump"></button>
+<div class="bc-grid">
+<div class="card bc-source">
+<div class="bc-row"><h2>Test label</h2><select id="bcSample" aria-label="Load an example">
+<option value="clash">Overlapping prefixes</option><option value="weight">Net weight</option>
+<option value="price">Embedded price</option><option value="plain">Ordinary item</option>
+<option value="custom" disabled>Custom label</option></select></div>
+<div id="bcPaper"><div id="bcPreview"></div><span id="bcBlank">Enter a valid EAN-13 to preview the bars.</span></div>
+<label for="bcCode">EAN-13</label>
+<div class="bc-row"><input id="bcCode" inputmode="numeric" spellcheck="false" autocomplete="off" aria-describedby="bcCheck">
+<button id="bcComplete">Complete</button></div>
+<p id="bcCheck" class="micro" role="status"></p>
+<details id="bcMake"><summary>Build a label from an item</summary>
+<div class="bc-fields"><label>Use rule<select id="bcFrom"><option value="0">First</option><option value="1">Second</option></select></label>
+<label>Item ID<input id="bcItem" value="23456" inputmode="numeric"></label>
+<label><span id="bcValueName">Grams</span><input id="bcValue" value="234" inputmode="numeric"></label></div>
+<button id="bcBuild">Generate label</button><p class="micro bad" role="status" id="bcBuildError"></p></details>
+<div class="bc-row bc-divider"><h2>Format order</h2><button id="bcSwap">⇅ Swap rules</button></div>
+<label class="bc-rule">1<input id="bcA" autocomplete="off" spellcheck="false" aria-label="First rule"></label>
+<label class="bc-rule">2<input id="bcB" autocomplete="off" spellcheck="false" aria-label="Second rule"></label>
+<label class="bc-toggle"><input id="bcAnchor" type="checkbox">Match only at the start <code>^</code></label>
+<p class="micro">Use a numeric prefix, item ID (I) and grams (W) or whole rupees (P). The widths must total 12 digits. Leave one rule blank to test the other alone.</p>
+</div>
+<div class="bc-results">
+<div class="card bc-matrix" id="bcMatrix" tabindex="-1">
+<div class="bc-row"><h2>Simulated checkout</h2><span class="bc-mark">First match wins</span></div>
+<div class="bc-notice" id="bcNotice" role="status"><h3 id="bcTitle"></h3><p id="bcDetail"></p><strong id="bcDelta"></strong></div>
+<div id="bcNumbers">
+<div class="bc-compare">
+<span></span><b>At the start</b><b>First match</b>
+<span>Rule</span><span id="bcExpectedRule"></span><span id="bcFirstRule"></span>
+<span>Item ID</span><strong id="bcExpectedItem"></strong><strong id="bcFirstItem"></strong>
+<span>Quantity</span><strong id="bcExpectedQty"></strong><strong id="bcFirstQty"></strong>
+<span>Line total</span><strong id="bcExpectedTotal"></strong><strong id="bcFirstTotal"></strong>
+</div>
+<div class="bc-row bc-rate"><label for="bcRate">Test rate <span>₹ / kg</span></label><input id="bcRate" inputmode="decimal" value="200" aria-describedby="bcPricing"></div>
+<p id="bcPricing" class="micro"></p>
+</div>
+</div>
+<div class="card bc-observed">
+<h2>Check a test receipt</h2>
+<p class="micro" id="bcHint"></p>
+<div class="bc-fields" id="bcReceipt">
+<label>Item ID<input id="bcObservedItem" inputmode="numeric" autocomplete="off"></label>
+<label id="bcGramField">Grams<input id="bcObservedGrams" inputmode="numeric" autocomplete="off"></label>
+<label>Line total (₹)<input id="bcObservedTotal" inputmode="decimal" autocomplete="off"></label>
+</div>
+<p id="bcVerdict" role="status"></p>
+</div>
+<p class="micro bc-note">Use an isolated test sale without taxes or discounts. This models the first matching rule for a subset of Open Source POS formats. Check your own till before changing its settings.</p>
+</div></div>
+</section>
 <section id="report" hidden>
 <div class="pagehead"><div><h1>Field report</h1><p>Record a physical test on one device. No data is transmitted or saved automatically.</p></div>
 <div class="tools"><button id="blank">Blank checklist</button><button class="primary" id="downloadReport"><svg class="ic"><use href="#i-export"/></svg>Save draft</button></div></div>
@@ -227,6 +286,7 @@ Use the arrow keys to move between readings. Amber marks missing weights. Coral 
 <li><b>Start with Guided demo.</b> In Replay lab, walk through a sample purchase. Try a duplicate and unplug the scale. The demo has its own basket.</li>
 <li><b>Try the virtual scale.</b> Choose 500 g. Press Moving, then Settle and Record weight. Try to add it again. Remove the item to unlock the next load.</li>
 <li><b>Subtract a tray.</b> In a fresh text trial, press Try a 125 g tray. The display should show 500 g net and ₹100.00 at ₹200/kg. You can also settle a tray, press Set tare, then enter the total weight including the tray.</li>
+<li><b>Check a barcode.</b> Open Barcode lab, swap the two rules and compare the results. Choose Match only at the start to prevent a rule from consuming the check digit. Use a test register for printed labels.</li>
 <li><b>Find a case.</b> Use the search field or press / in Replay lab. On a phone, select Browse 20 cases.</li>
 <li><b>Replay an event.</b> Press Replay, pause, then resume at any speed. Drag the slider or choose a row to inspect its bytes. Short and long gaps are adjusted for viewing. The decoder always uses the original times.</li>
 <li><b>Inspect failures.</b> Try a deliberate error to see a grams versus kilograms mismatch. The full suite runs only the built-in cases. If a case conflicts with the decoder, fix the case before testing another app.</li>

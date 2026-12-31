@@ -5,3 +5,4 @@ export { listen } from "./serial.mjs";
 export { LoadLatch, VirtualScale, CheckoutStream } from "./bench.mjs";
 export { ratePaise, linePaise, rupees, basketCSV } from "./pricing.mjs";
 export { cartInputs, compareCart, sampleCart } from "./cart.mjs";
+export { completeEan, validateEan, eanModules, labelSvg, labelFormat, makeLabel, inspectLabel, labelPaise, compareLabel } from "./barcode.mjs";

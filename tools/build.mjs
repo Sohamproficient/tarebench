@@ -5,8 +5,8 @@ import {resolve} from "node:path";
 const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8").replace(/\r\n/g,"\n");
 const modules = [
   "src/scale.mjs", "src/replay.mjs", "src/cases.mjs", "src/serial.mjs",
-  "src/pricing.mjs", "src/cart.mjs", "src/bench.mjs", "src/report.mjs", "web/lab.mjs", "web/plot.mjs", "web/controls.mjs",
-  "web/comparison.mjs", "web/device.mjs", "web/bench.mjs", "web/demo.mjs"
+  "src/pricing.mjs", "src/barcode.mjs", "src/cart.mjs", "src/bench.mjs", "src/report.mjs", "web/lab.mjs", "web/plot.mjs", "web/controls.mjs",
+  "web/comparison.mjs", "web/device.mjs", "web/bench.mjs", "web/demo.mjs", "web/barcode.mjs"
 ];
 
 // Keep typography local and include the font notice in each standalone file.
@@ -31,7 +31,7 @@ export function build() {
   const script = '(() => {\n"use strict";\n'+fixtures+code+'\n})();';
   if (/<\/script/i.test(script) || /^import /m.test(script)) throw new Error("Unsupported embedded script");
   return read("web/shell.html").replace("<!-- DEMO -->", () => read("web/demo.html"))
-    .replace("/* STYLES */",() => embeddedFonts()+["style","workspace","demo"].map(name=>read("web/"+name+".css")).join("\n"))
+    .replace("/* STYLES */",() => embeddedFonts()+["style","workspace","demo","barcode"].map(name=>read("web/"+name+".css")).join("\n"))
     .replace("/* SCRIPT */",() => script);
 }
 

@@ -47,7 +47,7 @@ After your existing test step writes `observed.json`, add this step. Choose `car
 
 ```yaml
 - name: Check the cart and line totals
-  uses: Sohamproficient/tarebench@v0.7.0
+  uses: Sohamproficient/tarebench@v0.8.0
   with:
     scenario: cart-bill
     observations: observed.json

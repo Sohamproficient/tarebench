@@ -1,5 +1,11 @@
 # Changes
 
+## 0.8.0 · Test a barcode before a sale
+
+- Open Barcode lab online or offline to validate an EAN-13, build a test label, save an SVG or print it. Compare the first matching rule with the one at the start of the label, then check a test receipt.
+- Run the Open Source POS adapter against a trusted local checkout. The prefix checks cover overlapping formats in both orders. Receiving totals have their own test.
+- Include the adapter, its guide and the six-label sheet in the Node package. No runtime dependencies or network requests are needed for the lab.
+
 ## 0.7.0 · Check the bill after a reconnect
 
 - Replay a lost manual edit and a late reading from a closed port. The guided demo shows the first mismatch and its cost at a simulated ₹200 per kg.

@@ -739,6 +739,101 @@ textarea { resize:vertical; line-height:1.6; }
   #cartOpen { grid-column:1/-1; }
   #cartNumbers strong { font-size:17px; }
 }
+
+/* Barcode workspace */
+.bc-open { margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:18px var(--gutter); }
+.bc-open p { font-size:13px; margin-top:4px; }
+#bcJump { display:none; }
+#bcDelta:not(:empty) { display:block; margin-top:8px; }
+#bcMatrix { scroll-margin-top:12px; }
+.bc-grid,.bc-results,.bc-fields,.bc-compare { display:grid; gap:18px; min-width:0; }
+.bc-grid { grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr); align-items:start; }
+.bc-results { grid-template-columns:minmax(0,1fr); }
+.bc-grid .card { padding:var(--gutter); min-width:0; }
+.bc-row { display:flex; align-items:center; gap:10px; justify-content:space-between; flex-wrap:wrap; }
+#barcode select { font-size:13px; max-width:100%; padding:8px; }
+.bc-grid label { display:block; font-size:13px; font-weight:700; }
+.bc-grid input:not([type=checkbox]) { font:16px/1.35 var(--mono); width:100%; padding:10px; }
+#bcCode { flex:1; letter-spacing:.075em; font-size:18px; }
+#bcComplete { font-size:12px; }
+#bcPaper { background-color:#eef3f1; background-image:radial-gradient(#cddbd5 .85px,transparent 1px); background-size:10px 10px; border-radius:10px; min-height:199px; margin:17px 0; padding:13px; display:grid; place-items:center; }
+#bcPaper:has(#bcBlank:not([hidden])) #bcPreview { display:none; }
+#bcBlank { max-width:190px; text-align:center; color:var(--muted); }
+#bcPreview img { display:block; width:238px; max-width:100%; height:auto; border-radius:4px; box-shadow:0 1px 3px #20403122,0 5px 15px #1428210e; }
+#bcCheck { color:var(--teal); }
+.bc-source:has(#bcCode[aria-invalid=true]) #bcCheck { color:var(--alert); }
+#bcMake { margin-top:12px; }
+#bcMake summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--brand); }
+#bcMake button { margin-top:12px; }
+.bc-divider { border-top:1px solid var(--line); padding-top:16px; margin:18px 0 12px; }
+.bc-grid .bc-rule,.bc-grid .bc-toggle { display:flex; gap:12px; align-items:center; margin:9px 0; color:var(--muted); }
+.bc-grid .bc-rule input { flex:1; color:var(--ink); }
+.bc-grid .bc-toggle { color:var(--brand); gap:8px; margin:14px 0 8px; cursor:pointer; }
+.bc-toggle input { margin:0; accent-color:var(--brand); width:18px; height:18px; flex-shrink:0; }
+.bc-toggle code { background:#eaf2ef; padding:0 4px; border-radius:4px; }
+.bc-mark { font-size:12px; color:#466058; background:#eff4f2; padding:4px 10px; border-radius:99px; }
+.bc-notice,#bcVerdict:not(:empty) { background:var(--light); border-radius:10px; padding:16px; margin-top:16px; color:var(--brand); }
+.bc-notice.caution,#bcVerdict.caution { color:#813514; background:#fff1e5; }
+.bc-notice p { font-size:14px; margin-top:5px; color:inherit; }
+.bc-compare { grid-template-columns:.8fr 1fr 1fr; gap:0; margin:16px 0; }
+.bc-compare>* { padding:11px 3px; border-bottom:1px solid var(--line); text-align:right; overflow-wrap:anywhere; }
+.bc-compare b,.bc-compare>*:nth-child(3n+1) { font-size:13px; color:var(--muted); }
+.bc-compare>*:nth-child(3n+1) { text-align:left; }
+.bc-compare strong { font:700 17px/1.25 var(--mono); letter-spacing:-.025em; }
+.bc-compare>*:nth-child(3n+2) { color:var(--brand); }
+.bc-compare>*:nth-last-child(-n+3) { border-bottom:0; }
+.bc-rate { border-top:1px solid var(--line); padding-top:14px; }
+.bc-rate span { color:var(--muted); margin-left:4px; font-weight:400; }
+#bcRate { max-width:148px; text-align:right; }
+.bc-rate:has(input[aria-invalid=true])+p { color:var(--alert); }
+.bc-fields { grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:12px; margin-top:14px; }
+.bc-fields label { min-width:0; }
+.bc-fields input,.bc-fields select,#bcCode { margin-top:5px; width:100%; }
+#bcMake select { min-height:44px; }
+#bcVerdict { font-weight:700; font-size:14px; }
+.bc-note { margin:0 2px; }
+@media (max-width:1080px) {
+  nav button { padding-inline:5px; gap:5px; }
+}
+@media (max-width:900px) {
+  #bcJump { display:flex; margin:0 auto 12px; width:100%; max-width:670px; white-space:normal; background:var(--light); border-color:#cae9dc; color:var(--brand); }
+  #bcJump:has(+.bc-grid .caution) { background:#fff1e5; color:#813514; border-color:#f3d9c9; }
+  .bc-grid { grid-template-columns:minmax(0,1fr); max-width:670px; margin:auto; }
+  #barcode .pagehead { max-width:670px; margin-inline:auto; flex-direction:column; align-items:stretch; gap:12px; }
+  #barcode .tools button { flex:1; }
+}
+@media (max-width:740px) {
+  nav button { padding-inline:2px; gap:4px; font-size:12px; }
+}
+@media (max-width:620px) {
+  nav button .ic { display:none; }
+}
+@media (max-width:570px) {
+  nav { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  nav button { grid-column:span 2; min-height:34px; }
+  nav button:nth-child(n+4) { grid-column:span 3; }
+  .bc-grid { gap:12px; }
+  #barcode .tools { gap:6px; flex-wrap:wrap; }
+  #barcode .tools button { font-size:12px; padding:8px; gap:4px; }
+  #barcode .tools .ic { display:none; }
+  #bcCode { font-size:16px; letter-spacing:0; padding-inline:7px; }
+  #bcComplete { padding-inline:7px; }
+  .bc-compare { grid-template-columns:.9fr 1fr 1fr; }
+  .bc-compare strong { font-size:14px; }
+  .bc-compare b,.bc-compare>*:nth-child(3n+1) { font-size:12px; }
+  #bcRate { max-width:123px; }
+  .bc-fields:has(#bcGramField[hidden]) label:last-child { grid-column:auto; }
+  #bcPaper { min-height:160px; margin:12px 0; padding-inline:7px; }
+  .bc-grid .bc-toggle { gap:6px; }
+  .bc-fields { grid-template-columns:1fr 1fr; }
+  .bc-fields label:last-child { grid-column:1/-1; }
+}
+@media print {
+  body:has(#barcode:not([hidden])) { background:white; }
+  body:has(#barcode:not([hidden])) > :not(main),#barcode #bcJump,#barcode:not([hidden]) .pagehead,#barcode .bc-results,#barcode .bc-source > :not(#bcPaper) { display:none!important; }
+  #barcode .bc-grid,#barcode .bc-source,#barcode #bcPaper { display:block; margin:0; padding:0; border:0; box-shadow:none; background:none; }
+  #barcode #bcPreview img { width:59.5mm; height:51mm; margin:10mm auto; box-shadow:none; border-radius:0; }
+}
 </style>
 </head>
 <body>
@@ -747,6 +842,7 @@ textarea { resize:vertical; line-height:1.6; }
 <symbol id="i-replay" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
 <symbol id="i-scale" viewBox="0 0 24 24"><path d="M2 5h20l-3 4H5zM8 12h8l4 8H4zM11 16h2"/></symbol>
 <symbol id="i-port" viewBox="0 0 24 24"><path d="M8 3v6m8-6v6M5 9h14v3a7 7 0 0 1-14 0zm7 10v3"/></symbol>
+<symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M6 5v14M11 5v14M14 5v14M20 5v14M17 5v14"/></symbol>
 <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3h1m8 0v5h5M9 12h6m-6 4h4"/></symbol>
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4 2.6q-1.2.7-1.2 2.1M12 17h.01"/></symbol>
 <symbol id="i-run" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zm13 0v14"/></symbol>
@@ -765,11 +861,12 @@ textarea { resize:vertical; line-height:1.6; }
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </defs></svg>
 <header><div class="wrap top">
-<div class="logo"><svg viewBox="0 0 42 42" role="img" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#103934"/><path d="M8 12h26l-4 6H12zM16 21h10l5 10H11z" fill="#94f5c4"/><path d="M19 26h4" stroke="#103934" stroke-width="2.6" stroke-linecap="round"/></svg>TareBench<span class="version" id="versionTag">v0.5</span></div>
+<div class="logo"><svg viewBox="0 0 42 42" role="img" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#103934"/><path d="M8 12h26l-4 6H12zM16 21h10l5 10H11z" fill="#94f5c4"/><path d="M19 26h4" stroke="#103934" stroke-width="2.6" stroke-linecap="round"/></svg>TareBench<span class="version" id="versionTag">v0.8</span></div>
 <nav aria-label="Workspace">
 <button data-page="lab" aria-pressed="true"><svg class="ic"><use href="#i-replay"/></svg>Replay lab</button>
 <button data-page="virtual" aria-pressed="false"><svg class="ic"><use href="#i-scale"/></svg>Virtual scale</button>
 <button data-page="device" aria-pressed="false"><svg class="ic"><use href="#i-port"/></svg>Scale input</button>
+<button data-page="barcode" aria-pressed="false"><svg class="ic"><use href="#i-barcode"/></svg>Barcode lab</button>
 <button data-page="report" aria-pressed="false"><svg class="ic"><use href="#i-report"/></svg>Field report</button>
 </nav>
 <button id="guide" class="quiet"><svg class="ic"><use href="#i-help"/></svg>Help</button>
@@ -869,6 +966,7 @@ textarea { resize:vertical; line-height:1.6; }
       <code>writes</code> (the running count of scale edits). Include <code>amountPaise</code> on
       every row to check your prices. Files stay in this browser.</p>
   </details>
+  <div class="bc-open card"><div><h2>Can 234 g ring up as 2,341 g?</h2><p>Try the same barcode with two different rule orders.</p></div><button id="bcDemo">Open Barcode lab <svg class="ic"><use href="#i-arrow"/></svg></button></div>
   <p class="demoInfo">This demo runs separately from your Virtual scale basket. You can inspect every signal in Replay lab at the end.</p>
 </section>
 
@@ -1017,6 +1115,63 @@ Use the arrow keys to move between readings. Amber marks missing weights. Coral 
 </section>
 </div>
 </section>
+<section id="barcode" hidden>
+<div class="pagehead"><div><h1>Barcode lab</h1><p>Check a scale label against your till. All data stays on this device.</p></div>
+<div class="tools"><button id="bcReset"><svg class="ic"><use href="#i-restart"/></svg>Reset example</button>
+<button id="bcDownload"><svg class="ic"><use href="#i-export"/></svg>Save SVG</button>
+<button id="bcPrint" class="primary">Print label</button></div></div>
+<button id="bcJump"></button>
+<div class="bc-grid">
+<div class="card bc-source">
+<div class="bc-row"><h2>Test label</h2><select id="bcSample" aria-label="Load an example">
+<option value="clash">Overlapping prefixes</option><option value="weight">Net weight</option>
+<option value="price">Embedded price</option><option value="plain">Ordinary item</option>
+<option value="custom" disabled>Custom label</option></select></div>
+<div id="bcPaper"><div id="bcPreview"></div><span id="bcBlank">Enter a valid EAN-13 to preview the bars.</span></div>
+<label for="bcCode">EAN-13</label>
+<div class="bc-row"><input id="bcCode" inputmode="numeric" spellcheck="false" autocomplete="off" aria-describedby="bcCheck">
+<button id="bcComplete">Complete</button></div>
+<p id="bcCheck" class="micro" role="status"></p>
+<details id="bcMake"><summary>Build a label from an item</summary>
+<div class="bc-fields"><label>Use rule<select id="bcFrom"><option value="0">First</option><option value="1">Second</option></select></label>
+<label>Item ID<input id="bcItem" value="23456" inputmode="numeric"></label>
+<label><span id="bcValueName">Grams</span><input id="bcValue" value="234" inputmode="numeric"></label></div>
+<button id="bcBuild">Generate label</button><p class="micro bad" role="status" id="bcBuildError"></p></details>
+<div class="bc-row bc-divider"><h2>Format order</h2><button id="bcSwap">⇅ Swap rules</button></div>
+<label class="bc-rule">1<input id="bcA" autocomplete="off" spellcheck="false" aria-label="First rule"></label>
+<label class="bc-rule">2<input id="bcB" autocomplete="off" spellcheck="false" aria-label="Second rule"></label>
+<label class="bc-toggle"><input id="bcAnchor" type="checkbox">Match only at the start <code>^</code></label>
+<p class="micro">Use a numeric prefix, item ID (I) and grams (W) or whole rupees (P). The widths must total 12 digits. Leave one rule blank to test the other alone.</p>
+</div>
+<div class="bc-results">
+<div class="card bc-matrix" id="bcMatrix" tabindex="-1">
+<div class="bc-row"><h2>Simulated checkout</h2><span class="bc-mark">First match wins</span></div>
+<div class="bc-notice" id="bcNotice" role="status"><h3 id="bcTitle"></h3><p id="bcDetail"></p><strong id="bcDelta"></strong></div>
+<div id="bcNumbers">
+<div class="bc-compare">
+<span></span><b>At the start</b><b>First match</b>
+<span>Rule</span><span id="bcExpectedRule"></span><span id="bcFirstRule"></span>
+<span>Item ID</span><strong id="bcExpectedItem"></strong><strong id="bcFirstItem"></strong>
+<span>Quantity</span><strong id="bcExpectedQty"></strong><strong id="bcFirstQty"></strong>
+<span>Line total</span><strong id="bcExpectedTotal"></strong><strong id="bcFirstTotal"></strong>
+</div>
+<div class="bc-row bc-rate"><label for="bcRate">Test rate <span>₹ / kg</span></label><input id="bcRate" inputmode="decimal" value="200" aria-describedby="bcPricing"></div>
+<p id="bcPricing" class="micro"></p>
+</div>
+</div>
+<div class="card bc-observed">
+<h2>Check a test receipt</h2>
+<p class="micro" id="bcHint"></p>
+<div class="bc-fields" id="bcReceipt">
+<label>Item ID<input id="bcObservedItem" inputmode="numeric" autocomplete="off"></label>
+<label id="bcGramField">Grams<input id="bcObservedGrams" inputmode="numeric" autocomplete="off"></label>
+<label>Line total (₹)<input id="bcObservedTotal" inputmode="decimal" autocomplete="off"></label>
+</div>
+<p id="bcVerdict" role="status"></p>
+</div>
+<p class="micro bc-note">Use an isolated test sale without taxes or discounts. This models the first matching rule for a subset of Open Source POS formats. Check your own till before changing its settings.</p>
+</div></div>
+</section>
 <section id="report" hidden>
 <div class="pagehead"><div><h1>Field report</h1><p>Record a physical test on one device. No data is transmitted or saved automatically.</p></div>
 <div class="tools"><button id="blank">Blank checklist</button><button class="primary" id="downloadReport"><svg class="ic"><use href="#i-export"/></svg>Save draft</button></div></div>
@@ -1053,6 +1208,7 @@ Use the arrow keys to move between readings. Amber marks missing weights. Coral 
 <li><b>Start with Guided demo.</b> In Replay lab, walk through a sample purchase. Try a duplicate and unplug the scale. The demo has its own basket.</li>
 <li><b>Try the virtual scale.</b> Choose 500 g. Press Moving, then Settle and Record weight. Try to add it again. Remove the item to unlock the next load.</li>
 <li><b>Subtract a tray.</b> In a fresh text trial, press Try a 125 g tray. The display should show 500 g net and ₹100.00 at ₹200/kg. You can also settle a tray, press Set tare, then enter the total weight including the tray.</li>
+<li><b>Check a barcode.</b> Open Barcode lab, swap the two rules and compare the results. Choose Match only at the start to prevent a rule from consuming the check digit. Use a test register for printed labels.</li>
 <li><b>Find a case.</b> Use the search field or press / in Replay lab. On a phone, select Browse 20 cases.</li>
 <li><b>Replay an event.</b> Press Replay, pause, then resume at any speed. Drag the slider or choose a row to inspect its bytes. Short and long gaps are adjusted for viewing. The decoder always uses the original times.</li>
 <li><b>Inspect failures.</b> Try a deliberate error to see a grams versus kilograms mismatch. The full suite runs only the built-in cases. If a case conflicts with the decoder, fix the case before testing another app.</li>
@@ -1068,7 +1224,7 @@ const unsafeExample = [{"ms":0,"state":"stable","grams":"500","basis":"net","usa
 const safeExample = [{"ms":0,"state":"stable","grams":"500","basis":"net","usable":true},{"ms":200,"state":"offline","grams":null,"basis":null,"usable":false},{"ms":600,"state":"waiting","grams":null,"basis":null,"usable":false},{"ms":800,"state":"moving","grams":"340","basis":"net","usable":false},{"ms":1000,"state":"stable","grams":"330","basis":"net","usable":true}];
 /** Small, transport-independent decoder. Times are monotonic milliseconds supplied
  * by the caller. No rounding or guessing the unit of an unlabelled frame. */
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 const PROFILES = Object.freeze({
   ascii: "ST / US · text",
   "pd2-5": "CAS Type 2 · 5 digits",
@@ -1542,6 +1698,105 @@ function basketCSV(trial) {
       rupees(row.ratePaise),rupees(row.amountPaise)].join(","));
   });
   return lines.join("\r\n")+"\r\n";
+}
+
+// EAN-13 test labels. Keep item IDs and leading zeros as strings throughout.
+
+
+function completeEan(payload) {
+  if (typeof payload !== "string" || !/^\d{12}$/.test(payload))
+    throw new RangeError("Enter 12 digits to calculate the check digit.");
+  const sum = [...payload].reduce((n,d,i) => n + Number(d) * (i % 2 ? 3 : 1), 0);
+  return payload + (10 - sum % 10) % 10;
+}
+
+function validateEan(code) {
+  if (typeof code !== "string" || !/^\d{13}$/.test(code))
+    throw new RangeError("Use 13 digits including the check digit, or enter 12 and choose Complete.");
+  const check = completeEan(code.slice(0,12))[12];
+  if (code[12] !== check) throw new RangeError("Invalid check digit. Expected " + check + " for these first 12 digits.");
+  return code;
+}
+
+const eanParity = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+const eanLeft = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+const eanRight = eanLeft.map(bits => bits.replace(/[01]/g,b => b === "0" ? "1" : "0"));
+const eanG = eanRight.map(bits => [...bits].reverse().join(""));
+
+function eanModules(code) {
+  validateEan(code);
+  const left = [...code.slice(1,7)].map((d,i) => (eanParity[code[0]][i] === "L" ? eanLeft : eanG)[d]);
+  return "101" + left.join("") + "01010" + [...code.slice(7)].map(d => eanRight[d]).join("") + "101";
+}
+
+function labelSvg(code) {
+  const bits = eanModules(code);
+  const bars = [...bits].map((bit,i) => {
+    const height = i < 3 || (i >= 45 && i < 50) || i >= 92 ? 75 : 70;
+    return bit === "1" ? "M"+(i+12)+" 5h1v"+height+"h-1z" : "";
+  }).join("");
+  // 12 modules of quiet space on either side. Only validated digits enter the SVG.
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="59.5mm" height="51mm" viewBox="0 0 119 102">' +
+    '<title>Test label ' + code + '</title><rect width="119" height="102" fill="white"/>' +
+    '<path d="' + bars + '" fill="black"/><g text-anchor="middle" font-family="monospace" fill="black">' +
+    '<text x="59.5" y="89" font-size="8" letter-spacing="1.4">' + code + '</text>' +
+    '<text x="59.5" y="98" font-size="4.6" letter-spacing=".6">TEST ONLY</text></g></svg>';
+}
+
+// Only support the fixed numeric subset described in docs/ospos.md.
+// Never evaluate a format supplied by a user as a regular expression.
+function labelFormat(text) {
+  const parts = typeof text === "string" && /^(\^?)(\d{1,10})\{I:([1-9])\}\{([WP]):([1-5])\}$/.exec(text);
+  if (!parts) throw new RangeError("Use a numeric prefix, {I:1} to {I:9} and a W or P field of 1 to 5 digits. A leading ^ is optional.");
+  const [,anchor,prefix,item,kind,size] = parts;
+  if (prefix.length + Number(item) + Number(size) !== 12)
+    throw new RangeError("Prefix, item and value must add up to 12 digits before the check digit.");
+  return {anchored: Boolean(anchor), prefix, itemSize: Number(item), kind, size: Number(size)};
+}
+
+function makeLabel(format,item,value) {
+  const {prefix,itemSize,size} = labelFormat(format);
+  function padded(field,n,name) {
+    if (typeof field !== "string" || !/^\d+$/.test(field) || field.length > n)
+      throw new RangeError("Enter 1 to " + n + " digits for " + name + ".");
+    return field.padStart(n,"0");
+  }
+  return completeEan(prefix + padded(item,itemSize,"the item") + padded(value,size,"the value"));
+}
+
+function inspectLabel(code,formats) {
+  validateEan(code);
+  if (!Array.isArray(formats) || !formats.length) throw new RangeError("Enter at least one format.");
+  const matches = [];
+  formats.forEach((format,index) => {
+    const {anchored,prefix,itemSize,kind,size} = labelFormat(format);
+    // A 12-digit match in 13 digits can only start at offset 0 or 1.
+    const offset = code.startsWith(prefix) ? 0 : !anchored && code.startsWith(prefix,1) ? 1 : -1;
+    if (offset < 0) return;
+    const start = offset + prefix.length, end = start + itemSize;
+    matches.push({index, prefix, offset, item:code.slice(start,end), kind, value:Number(code.slice(end,end+size))});
+  });
+  const aligned = matches.filter(row => row.offset === 0);
+  return {matches, first: matches[0] ?? null, expected: aligned.length === 1 ? aligned[0] : null};
+}
+
+// W uses whole grams, P uses whole rupees for a single unit. Round half up once per line.
+function labelPaise(row,rate) {
+  if (!row || !Number.isInteger(row.value) || row.value < 0 || row.value > 99999 || !["W","P"].includes(row.kind))
+    throw new RangeError("Invalid label value.");
+  return row.kind === "P" ? row.value * 100 : Math.floor((row.value * ratePaise(rate) + 500) / 1000);
+}
+
+function compareLabel(row,rate,item,grams,amount) {
+  const expected = labelPaise(row,rate);
+  if (typeof item !== "string" || !/^\d{1,13}$/.test(item)) throw new RangeError("Enter a numeric item ID.");
+  if (row.kind === "W" && (typeof grams !== "string" || !/^\d{1,9}$/.test(grams)))
+    throw new RangeError("Enter the weight in whole grams.");
+  if (typeof amount !== "string" || !/^\d{1,10}(?:\.\d{1,2})?$/.test(amount))
+    throw new RangeError("Enter a line total with up to two decimal places.");
+  const [whole,fraction=""] = amount.split(".");
+  return {itemMatches: item === row.item, gramsMatch: row.kind === "P" || Number(grams) === row.value,
+    deltaPaise: Number(whole)*100 + Number(fraction.padEnd(2,"0")) - expected};
 }
 
 
@@ -3035,6 +3290,231 @@ $("jumpReading").onclick = () => {
     $("cart").open = true;
     $("cart").scrollIntoView();
   }
+})();
+
+// Simulated first-match reader and an independent, manually entered receipt.
+(() => {
+  const formats = [$("bcA"),$("bcB")];
+  const code = $("bcCode"), rate = $("bcRate"), picker = $("bcSample");
+  const observed = [$("bcObservedItem"),$("bcObservedGrams"),$("bcObservedTotal")];
+  const weight = "02{I:5}{W:5}", price = "03{I:5}{P:5}", other = "20{I:5}{W:5}";
+  const samples = {
+    clash:["2023456002341",weight,other,"23456","234",1],
+    weight:["0212345002346",weight,price,"12345","234",0],
+    price:["0300123005006",weight,price,"00123","500",1],
+    plain:["4006381333931",weight,price,"12345","234",0]
+  };
+  let expected = null, preview = "";
+  const value = field => field.value.trim();
+  const money = n => "₹"+rupees(n);
+  const set = (id,text) => { $(id).textContent = text; };
+  const valid = (field,ok) => field.setAttribute("aria-invalid",String(!ok));
+  function notice(title,detail,warning=true) {
+    $("bcNotice").classList.toggle("caution",warning);
+    set("bcTitle",title);
+    set("bcDelta","");
+    set("bcJump",title+" ↓");
+    set("bcDetail",detail);
+  }
+  function receipt() {
+    const output = $("bcVerdict");
+    output.textContent = "";
+    output.classList.remove("caution");
+    if (!expected) return;
+    const [item,grams,total] = observed.map(value);
+    if (!item || !total || (expected.kind === "W" && !grams)) return;
+    try {
+      const {itemMatches,gramsMatch,deltaPaise} = compareLabel(expected,value(rate),item,grams,total);
+      const differences = [];
+      if (!itemMatches) differences.push("Different item ID");
+      if (!gramsMatch) differences.push("Different weight");
+      if (deltaPaise) differences.push(money(Math.abs(deltaPaise)) + (deltaPaise > 0 ? " over" : " under"));
+      output.classList.toggle("caution",differences.length>0);
+      output.textContent = differences.join(" · ") || "Receipt matches the label at the start.";
+    } catch (error) {
+      output.classList.add("caution");
+      output.textContent = error.message;
+    }
+  }
+  function builder() {
+    set("bcBuildError","");
+    const text = value(formats[Number($("bcFrom").value)]);
+    set("bcValueName",text.includes("{P:") ? "Rupees" : "Grams");
+  }
+  function showColumn(id,row) {
+    const write = (key,text) => set("bc"+id+key,text);
+    write("Rule",row ? (row.index+1)+" · "+row.prefix : "—");
+    write("Item",row?.item ?? "—");
+    write("Qty",!row ? "—" : row.kind === "P" ? "1 unit" : row.value+" g");
+    try {
+      write("Total",row ? money(labelPaise(row,value(rate))) : "—");
+    } catch {
+      write("Total","—");
+    }
+  }
+  function refresh() {
+    expected = null;
+    for (const field of observed) field.value = "";
+    receipt();
+    builder();
+    const rules = formats.map(value);
+    const activeRules = rules.filter(Boolean);
+    const locked = activeRules.filter(rule => rule.startsWith("^")).length;
+    $("bcAnchor").indeterminate = locked > 0 && locked !== activeRules.length;
+    $("bcAnchor").checked = locked > 0 && locked === activeRules.length;
+    $("bcAnchor").disabled = !activeRules.length;
+    for (const field of [...formats,code,rate]) valid(field,true);
+    $("bcReceipt").hidden = $("bcNumbers").hidden = true;
+    set("bcHint","A valid label and one unambiguous rule at the start are needed to compare a receipt.");
+    const digits = value(code);
+    const canComplete = /^\d{12}$/.test(digits);
+    $("bcComplete").disabled = !canComplete;
+    if (!preview || digits !== preview) {
+      const panel = $("bcPreview");
+      panel.replaceChildren();
+      preview = "";
+      $("bcBlank").hidden = false;
+      $("bcPrint").disabled = $("bcDownload").disabled = true;
+      try {
+        const svg = labelSvg(digits);
+        const image = el("img");
+        image.alt = "Test barcode "+digits;
+        image.src = "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+        panel.append(image);
+        preview = digits;
+        $("bcBlank").hidden = true;
+        $("bcPrint").disabled = $("bcDownload").disabled = false;
+      } catch { /* Report the validation error below, with no stale image. */ }
+    }
+    try { validateEan(digits); }
+    catch (error) {
+      valid(code,canComplete);
+      set("bcCheck",canComplete ? "Choose Complete to append "+completeEan(digits)[12]+"." : error.message);
+      notice("Waiting for a complete label","The comparison pauses while you edit the code.");
+      return;
+    }
+    set("bcCheck","Check digit "+digits[12]+" is valid. Enter 12 digits to calculate one.");
+    if (!activeRules.length) {
+      valid(formats[0],false);
+      notice("Enter a rule","For example, 02{I:5}{W:5} reads a five-digit item and five digits of weight.");
+      return;
+    }
+    for (const [i,rule] of rules.entries()) {
+      if (!rule) continue;
+      try { labelFormat(rule); }
+      catch (error) {
+        valid(formats[i],false);
+        notice("Check rule "+(i+1),error.message);
+        return;
+      }
+    }
+    const scan = inspectLabel(digits,activeRules);
+    for (const row of scan.matches) if (!rules[0]) row.index++;
+    const {first,matches} = scan;
+    if (!first) {
+      notice("No format matched","A first-match reader keeps the full item "+digits+" and uses one unit. No weight or price was extracted.",false);
+      return;
+    }
+    const shifted = matches.find(m => m.offset);
+    if (shifted) {
+      const why = "Rule "+(shifted.index+1)+" finds "+shifted.prefix+" at digit 2 and includes the check digit. ";
+      notice(!scan.expected ? "Only a shifted match" : first.offset ? "The first rule reads the wrong digits" : "Order matters",
+        why + (matches.length>1 ? "Swap the rules to see the difference. " : "")+"Choose “Match only at the start” to exclude it.");
+    } else if (!scan.expected) {
+      notice("Two rules match the start","Both rules match the prefix. Remove one or make the prefixes distinct before comparing a receipt.");
+    } else if (first.value === 0) {
+      notice("Zero value on this label","Check the label data and your till’s handling of a zero weight or price.");
+    } else {
+      notice("One rule matches the start","Rule "+(first.index+1)+" reads the 12 data digits and leaves the check digit out.",false);
+    }
+    $("bcNumbers").hidden = false;
+    showColumn("Expected",scan.expected);
+    showColumn("First",first);
+    const usesRate = first.kind === "W" || scan.expected?.kind === "W";
+    rate.disabled = !usesRate;
+    set("bcPricing",usesRate ? "Both readings use the same test rate for weight. Prices (P) are already in whole rupees." :
+      "The label sets the price in whole rupees for one unit.");
+    if (usesRate) {
+      try { ratePaise(value(rate)); }
+      catch (error) {
+        valid(rate,false);
+        set("bcPricing",error.message);
+        set("bcHint","Enter a valid test rate to compare the receipt.");
+        return;
+      }
+    }
+    if (first.offset && scan.expected) {
+      const difference = labelPaise(first,value(rate)) - labelPaise(scan.expected,value(rate));
+      if (difference) {
+        const text = money(Math.abs(difference)) + (difference > 0 ? " more" : " less") + " in this simulation";
+        set("bcDelta",text);
+        set("bcJump",text+" ↓");
+      }
+    }
+    expected = scan.expected;
+    if (!expected) return;
+    $("bcGramField").hidden = expected.kind === "P";
+    $("bcReceipt").hidden = false;
+    set("bcHint","Enter the "+(expected.kind === "P" ? "single-unit " : "")+"receipt values to compare them with the rule at the start. Keep leading zeros.");
+  }
+  function sample(key) {
+    const [digits,a,b,item,n,from] = samples[key];
+    picker.value = key;
+    code.value = digits;
+    formats[0].value = a;
+    formats[1].value = b;
+    rate.value = "200";
+    $("bcFrom").value = String(from);
+    $("bcItem").value = item;
+    $("bcValue").value = n;
+    $("bcMake").open = false;
+    refresh();
+  }
+  function custom() { picker.value = "custom"; refresh(); }
+  $("bcReset").onclick = () => sample("clash");
+  picker.onchange = () => sample(picker.value);
+  for (const field of [code,...formats,rate]) field.oninput = custom;
+  for (const field of observed) field.oninput = receipt;
+  $("bcFrom").onchange = builder;
+  $("bcBuild").onclick = () => {
+    try {
+      code.value = makeLabel(value(formats[Number($("bcFrom").value)]),value($("bcItem")),value($("bcValue")));
+      custom();
+      set("bcBuildError","");
+      notify("Generated "+code.value);
+    } catch (error) { set("bcBuildError",error.message); }
+  };
+  $("bcSwap").onclick = () => {
+    [formats[0].value,formats[1].value] = [formats[1].value,formats[0].value];
+    $("bcFrom").value = $("bcFrom").value === "0" ? "1" : "0";
+    custom();
+  };
+  $("bcAnchor").onchange = () => {
+    for (const field of formats) {
+      const rule = value(field).replace(/^\^/,"");
+      field.value = rule && $("bcAnchor").checked ? "^"+rule : rule;
+    }
+    custom();
+  };
+  $("bcComplete").onclick = () => { code.value = completeEan(value(code)); custom(); };
+  $("bcPrint").onclick = () => { if (preview) window.print(); };
+  $("bcDownload").onclick = () => { if (preview) saveAs("test-"+preview+".svg",labelSvg(preview),"image/svg+xml"); };
+  $("bcJump").onclick = () => {
+    $("bcMatrix").focus({preventScroll:true});
+    $("bcMatrix").scrollIntoView({block:"start"});
+  };
+  const barcodeTab = buttons.find(tab => tab.dataset.page === "barcode");
+  $("bcDemo").onclick = () => {
+    barcodeTab.click();
+    barcodeTab.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  };
+  sample("clash");
+  const openHash = () => {
+    if (location.hash === "#barcode") barcodeTab.click();
+  };
+  openHash();
+  window.addEventListener("hashchange",openHash);
 })();
 
 })();</script></body></html>
