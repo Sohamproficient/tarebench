@@ -4,6 +4,21 @@
 
 A label carries a net weight. If a second barcode format resets that weight to one unit, a 234 g item can ring up as 1 kg. This independent test for [Open Source POS](https://github.com/opensourcepos/opensourcepos) checks format order and receiving totals separately.
 
+## When two prefixes overlap
+
+[Open Barcode lab](https://sohamproficient.github.io/tarebench/#barcode) or open the offline HTML and choose **Barcode lab**. Start with `2023456002341`. From the left the digits mean prefix `20`, item `23456`, weight `00234` and check digit `1`. A rule that searches for `02` anywhere can start at the second digit and consume the check digit.
+
+| First matching rule | Item | Grams | At ₹200/kg |
+| --- | --- | ---: | ---: |
+| `02{I:5}{W:5}` at digit 2 | `34560` | 2,341 | ₹468.20 |
+| `20{I:5}{W:5}` at digit 1 | `23456` | 234 | ₹46.80 |
+
+Choose **Swap rules**, then **Match only at the start**. Both orders now give 234 g. A leading `^` in each fixed-prefix format is enough for the proposed first-match parser. It is an opt-in configuration change. Leave existing patterns that intentionally search inside the label alone.
+
+The browser models numeric prefixes with an optional leading `^`, an item field of 1–9 digits, then 1–5 digits of grams or whole rupees. These must total 12 digits before the EAN check digit. Other regular expressions are outside its scope. The one rule matching at the start supplies the reference. If there is no unique reference, receipt comparison stays off. An actual register may use different rules, item prices, taxes or rounding. Both weight readings here use one synthetic rate, rounded half up to paise per line.
+
+To check another label, enter its 13 digits or enter 12 and choose **Complete**. You can also build one by choosing a rule and supplying an item and value. Save the SVG or print at actual size. Always use test stock and check the scanned digits before trying a test sale. Changing the rules, label or rate clears the previous receipt.
+
 ## Try one scan
 
 Use an isolated test register with a sample item numbered `12345`, sold by the kilogram. Display at least three quantity decimals. Keep real stock and transactions out of this test.
@@ -32,12 +47,15 @@ From a TareBench source checkout, use Node.js 20+ and PHP CLI 8.2+ on your path.
 ```sh
 node examples/ospos.mjs --labels
 node examples/ospos.mjs ../opensourcepos
+node examples/ospos.mjs ../opensourcepos --prefixes
+node examples/ospos.mjs ../opensourcepos --unanchored
 node examples/ospos.mjs ../opensourcepos --receiving
 ```
 
 The first command exports the expected labels as JSON. The other commands exit with 0 for a match, 1 for differences and 2 for setup or execution errors. Each mismatch names the label, test conditions and differing field.
 
 - **Parser.** TareBench tares a virtual 125 g tray and uses the settled net weight to build each weight label. The adapter sends six labels in both format orders through OSPOS's own token classes and `Token_lib::parse_barcode()`. A minimal model base and configuration lookup stand in for CodeIgniter.
+- **Prefix checks.** Four labels in both orders cover the overlapping `20` example, a different `20` item, a direct `02` label and a plain item. The `--prefixes` run uses explicit start anchors. The `--unanchored` run removes them and keeps the same expectations. This negative control should report a mismatch on [190cb92](https://github.com/opensourcepos/opensourcepos/pull/4969). A failing control here is useful evidence that the shifted match is reproducible.
 - **Receiving.** Weight is last so a format-order failure cannot hide a calculation problem. The adapter sends the decoded quantities to `Receiving_lib::get_item_total()` without constructing the session or database models. It checks four weights at a unit cost of 10 with BCMath scales 2 and 4. It also checks 0.001 × 0.125 × 800 at scales 2, 4, 5 and 6. The exact product before pricing is 0.000125 and the total should be 0.10. All examples have zero discount.
 
 ## Results on two revisions
@@ -52,6 +70,28 @@ With price first, the older parser returned a null price for `0300123005006`. Th
 A separate local experiment on 190cb92 matched all 12 receiving checks after applying the [proposed intermediate multiplication change](https://github.com/opensourcepos/opensourcepos/pull/4969) alone. It formats each quantity to three decimal places and passes 6 as the scale of the first `bcmul()`. The remaining arithmetic keeps the configured precision.
 
 These are simulated, method-level results using PHP 8.5.14 via WebAssembly and Node.js 24. They do not cover the register UI, stock transfers, persistence, a physical scanner or the full upstream test suite.
+
+### A regression case for Token_libTest
+
+On the unmodified parser from PR #4969 at `190cb92`, the anchored run matched **8/8** and the unanchored run matched **7/8**. The latter returned item `34560` and quantity `2.341` for `2023456002341` with `02` first. On master at `4b96cf3`, anchors alone matched **5/8** because a later non-match can reset the earlier weight. The parser change and explicit prefix rule address different problems.
+
+This example fits `tests/Libraries/Token_libTest.php` in the proposed change. It tests the order in which the first rule must be skipped. The adapter above checks both orders and the additional controls.
+
+```php
+public function testParseBarcode_SkipsPrefixInsideLabel(): void
+{
+    $formats = ['^02{I:5}{W:5}', '^20{I:5}{W:5}'];
+    $this->injectOsposSettings(['barcode_formats' => json_encode($formats)]);
+    $item = '2023456002341';
+    $quantity = $price = null;
+
+    $this->tokenLib->parse_barcode($quantity, $price, $item);
+
+    $this->assertSame('23456', $item);
+    $this->assertSame(0.234, $quantity);
+    $this->assertNull($price);
+}
+```
 
 ## Help check another setup
 

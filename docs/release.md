@@ -48,6 +48,10 @@ For a repository using GitHub Pages, select GitHub Actions as the Pages source. 
 
 After publication, check the actual site link from the deployment, then add that verified URL to the repository description and README. Open the site in a fresh session. Test the demo, transcript, video and HTML download. A link to the source file in a repository opens a file view, so keep the download instructions.
 
+## Label checks
+
+Open the offline file and the hosted `#barcode` entry. Check the two readings of `2023456002341`, swap the rules, then anchor them. Save a test SVG and inspect print preview. Confirm the installed Node package contains `examples/ospos.mjs`, `docs/ospos.md` and `docs/ospos-labels.svg`. Run `node node_modules/tarebench/examples/ospos.mjs --labels` from the fresh install.
+
 ## Release assets
 
 Tag the exact tested commit. Include the offline HTML and optionally the static demo archive and video as release assets. Describe the supported wire profiles, the test environment and the remaining hardware limits. Review any changes to the recorded counts or example amounts against the walkthrough and transcript before reusing the video.
