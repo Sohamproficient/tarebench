@@ -20,7 +20,7 @@ test("each static DOM lookup has exactly one target", () => {
   const shell = read("web/shell.html")+read("web/demo.html");
   const ids = [...shell.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
-  for (const file of ["web/device.mjs","web/lab.mjs","web/bench.mjs","web/demo.mjs","web/comparison.mjs","web/plot.mjs","web/controls.mjs"]) {
+  for (const file of ["web/barcode.mjs","web/device.mjs","web/lab.mjs","web/bench.mjs","web/demo.mjs","web/comparison.mjs","web/plot.mjs","web/controls.mjs"]) {
     for (const [,id] of read(file).matchAll(/\$\("([^"]+)"\)/g)) assert.ok(ids.includes(id),file+": missing "+id);
   }
 });

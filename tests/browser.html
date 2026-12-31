@@ -396,7 +396,7 @@ frame.onload = async () => {
     await upload("file",{...testCase,steps:[first,{...first,ms:1}]});
     check("One millisecond has two distinct axis labels",by("axis").children.length===2 && contains("axis","0.001 s"));
     resize(320);
-    const fits = root => [...root.querySelectorAll(".casehead,.meter,.transport,.dial,.demoCoach,.instrument,.calculation,.pagehead,.actions,.weights,.faults,.blockhead,.basketLine,.chart,#axis,.instline,.check,.searchbox,.asidehead,.top,.tagline,.condition")]
+    const fits = root => [...root.querySelectorAll(".casehead,.meter,.transport,.dial,.demoCoach,.instrument,.calculation,.pagehead,.actions,.weights,.faults,.blockhead,.basketLine,.chart,#axis,.instline,.check,.searchbox,.asidehead,.top,.tagline,.condition,.bc-compare,.bc-grid,.bc-row,.bc-fields")]
       .every(n=>!n.clientWidth || n.scrollWidth <= n.clientWidth+1);
     const interrupted = by("file").onchange({target:{files:[{size:420,text:()=>new Promise(resolve=>{resolveImport=resolve;})}]}});
     click("beginDemo");
@@ -445,12 +445,52 @@ frame.onload = async () => {
     act("disconnect");
     check("Disconnected scale has no orphaned weight unit",by("trialUnit").hidden && contains("trialG","—") && by("take").disabled);
     act("connect");act("clear");act("settle");
+    click("beginDemo");
+    click("bcDemo");
+    check("Barcode lab is reachable from the guided demo", !by("barcode").hidden && by("demo").hidden);
+    check("A shifted rule takes the check digit as weight",contains("bcFirstItem","34560") && contains("bcFirstQty","2341 g") &&
+      contains("bcExpectedItem","23456") && contains("bcExpectedQty","234 g") && contains("bcDelta","₹421.40"));
+    edit("bcObservedItem","34560");edit("bcObservedGrams","2341");edit("bcObservedTotal","468.20");
+    check("Receipt reports all three mismatches",contains("bcVerdict","Different item") && contains("bcVerdict","Different weight") &&
+      contains("bcVerdict","₹421.40 over"));
+    click("bcSwap");
+    check("Swapping rules clears old receipt and flags the overlap",!by("bcVerdict").textContent &&
+      contains("bcFirstTotal","₹46.80") && contains("bcTitle","Order matters"));
+    click("bcAnchor");click("bcSwap");
+    check("Anchoring fixes both rule orders",by("bcA").value==="^02{I:5}{W:5}" &&
+      contains("bcTitle","One rule") && contains("bcFirstQty","234 g"));
+    edit("bcObservedItem","23456");edit("bcObservedGrams","234");edit("bcObservedTotal","46.80");
+    check("Receipt matches the intended amount",contains("bcVerdict","Receipt matches"));
+    edit("bcRate","-1");
+    check("A bad rate clears success and blocks the receipt",by("bcReceipt").hidden && !by("bcVerdict").textContent && contains("bcFirstTotal","—"));
+    edit("bcRate","200");
+    edit("bcCode","2023456002349");
+    check("Bad check digit blocks printing and removes stale bars",by("bcPrint").disabled && by("bcDownload").disabled &&
+      by("bcPreview").children.length===0 && by("bcNumbers").hidden && contains("bcCheck","Expected 1"));
+    edit("bcCode","202345600234");click("bcComplete");
+    check("The 13th digit is appended only on request",by("bcCode").value==="2023456002341" && !by("bcPrint").disabled);
+    select("bcSample","price");
+    check("Price rule keeps leading zeros and ignores the test rate",contains("bcExpectedItem","00123") &&
+      by("bcGramField").hidden && by("bcRate").disabled && contains("bcFirstTotal","₹500.00"));
+    edit("bcObservedItem","00123");edit("bcObservedTotal","500");
+    check("Price receipt does not need a weight",contains("bcVerdict","Receipt matches"));
+    edit("bcItem","1");edit("bcValue","15");click("bcBuild");
+    check("Build a price label from a padded item",contains("bcFirstItem","00001") && contains("bcExpectedTotal","₹15.00"));
+    edit("bcValue","100000");click("bcBuild");
+    check("No truncation in label generator",contains("bcBuildError","1 to 5") && contains("bcFirstTotal","₹15.00"));
+    select("bcSample","plain");
+    check("No invented weight on an ordinary item",contains("bcTitle","No format") && by("bcReceipt").hidden);
+    select("bcSample","weight");edit("bcB","02{I:5}{P:5}");
+    check("An ambiguous prefix has no reference receipt",contains("bcTitle","Two rules") && by("bcReceipt").hidden);
+    edit("bcB","^.+");check("Unsupported rules stop comparison",contains("bcTitle","Check rule 2") && by("bcNumbers").hidden);
+    edit("bcB","");check("One rule alone is sufficient",contains("bcFirstQty","234 g") && !by("bcReceipt").hidden);
+    click("bcReset");
     go("lab");click("runAll");
     for (const width of [320,350,365,375,390,415,416,430,500,570,571,600,650,651,740,768,850,851,900,950,951,960,1024,1100,1101,1200,1366,1600]) {
       resize(width);
       const bad = [];
       if (child.innerWidth!==width) bad.push("width "+child.innerWidth);
-      for (const page of ["lab","device","report","virtual"]) {
+      for (const page of ["lab","device","report","virtual","barcode"]) {
         go(page);
         if (!fits(d) || d.documentElement.scrollWidth > d.documentElement.clientWidth+1) bad.push(page);
       }
